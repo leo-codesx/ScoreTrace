@@ -1,3 +1,6 @@
+# Authing Guard SDK：内部配置、网络与反射模型，release 下不得混淆
+-keep class cn.authing.** { *; }
+
 # Retrofit + Gson 模型类需保留泛型与字段名
 -keepattributes Signature
 -keepattributes *Annotation*

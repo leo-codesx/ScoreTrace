@@ -17,8 +17,8 @@ android {
         applicationId = "com.fenji.scoretrace"
         minSdk = 33
         targetSdk = 37
-        versionCode = 6
-        versionName = "1.0.5.1"
+        versionCode = 7
+        versionName = "1.0.5.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -36,9 +36,13 @@ android {
         val glmApiKey = localProperties.getProperty("glm.api.key", "")
         buildConfigField("String", "GLM_API_KEY", "\"$glmApiKey\"")
 
-        // Authing 账号系统：App ID 与域名走 local.properties，避免硬编码进仓库
-        val authingAppId = localProperties.getProperty("authing.app.id", "")
-        val authingDomain = localProperties.getProperty("authing.domain", "")
+        // Authing 账号系统：App ID 与域名走 local.properties。
+        // CI 没有 local.properties 时由 workflow 用 Secrets 生成；Secrets 缺失会写成空串，
+        // 此时必须回退到公开的默认 App ID，否则 SDK 拿到空 appId 会报 "Config not found"。
+        val authingAppId = localProperties.getProperty("authing.app.id").orEmpty().trim()
+            .ifBlank { "6af94845eef4deb6679e8859" }
+        val authingDomain = localProperties.getProperty("authing.domain").orEmpty().trim()
+            .ifBlank { "scoretrace-app.authing.cn" }
         buildConfigField("String", "AUTHING_APP_ID", "\"$authingAppId\"")
         buildConfigField("String", "AUTHING_DOMAIN", "\"$authingDomain\"")
 
