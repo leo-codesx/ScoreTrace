@@ -2,7 +2,9 @@ package com.fenji.scoretrace.ui.screen.mine
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,9 +47,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.Image
 import com.fenji.scoretrace.BuildConfig
 import com.fenji.scoretrace.R
+import com.fenji.scoretrace.ui.theme.ContainerShape
+import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 import com.fenji.scoretrace.util.AppUpdateInfo
 
@@ -59,10 +63,11 @@ fun AboutScreen(
 ) {
     var showLicenses by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
+    val scheme = MaterialTheme.colorScheme
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = ScoreTraceColors.PageBackgroundLight,
+        color = scheme.background,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             MineSubPageTopBar(title = "关于 ScoreTrace", onBack = onBack)
@@ -72,16 +77,17 @@ fun AboutScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = Dimensions.SpacingMedium),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Dimensions.SpacingMedium))
 
                 Box(
                     modifier = Modifier
                         .size(88.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerLow),
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(scheme.surface)
+                        .border(1.dp, scheme.outlineVariant, RoundedCornerShape(24.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
@@ -90,19 +96,23 @@ fun AboutScreen(
                         modifier = Modifier.size(72.dp),
                     )
                 }
-                Spacer(modifier = Modifier.height(14.dp))
-                Text("ScoreTrace", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = ScoreTraceColors.TextPrimaryLight)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text("版本 v${BuildConfig.VERSION_NAME}", fontSize = 13.sp, color = ScoreTraceColors.TextTertiaryLight)
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
+                Text("ScoreTrace", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
+                Spacer(modifier = Modifier.height(Dimensions.SpacingXSmall))
+                Text(
+                    text = "版本 v${BuildConfig.VERSION_NAME}",
+                    fontSize = 13.sp,
+                    color = scheme.onSurfaceVariant.copy(alpha = 0.7f),
+                )
+                Spacer(modifier = Modifier.height(Dimensions.SpacingSmall))
                 Text(
                     text = "为 2027 届高考生而做的备考追踪工具",
                     fontSize = 14.sp,
-                    color = ScoreTraceColors.TextSecondaryLight,
+                    color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(Dimensions.SpacingLarge))
 
                 AboutGroup {
                     AboutRow("前往蓝奏云", "密码 ${AppUpdateInfo.DOWNLOAD_PASSWORD}") {
@@ -120,15 +130,15 @@ fun AboutScreen(
                     AboutRow("用户协议", "") { onOpenAgreement() }
                 }
 
-                Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(Dimensions.SpacingLarge))
 
                 Text(
                     text = "© 2026 ScoreTrace · Made with ❤ for 2027 届",
                     fontSize = 12.sp,
-                    color = ScoreTraceColors.TextTertiaryLight,
+                    color = scheme.onSurfaceVariant.copy(alpha = 0.7f),
                     textAlign = TextAlign.Center,
                 )
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(Dimensions.SpacingXLarge))
             }
         }
     }
@@ -157,17 +167,17 @@ internal fun MineSubPageTopBar(title: String, onBack: () -> Unit) {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = "返回",
-                tint = ScoreTraceColors.TextPrimaryLight,
+                tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(20.dp),
             )
         }
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(Dimensions.SpacingSmallMedium))
         Text(
             text = title,
             modifier = Modifier.weight(1f),
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
-            color = ScoreTraceColors.TextPrimaryLight,
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -177,8 +187,9 @@ private fun AboutGroup(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surface),
+            .clip(ContainerShape)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ContainerShape),
     ) {
         content()
     }
@@ -189,19 +200,26 @@ private fun AboutRow(title: String, value: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = Dimensions.MinTouchTarget)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 15.dp),
+            .padding(horizontal = Dimensions.SpacingMedium, vertical = Dimensions.SpacingSmallMedium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = title,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
-            color = ScoreTraceColors.TextPrimaryLight,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         if (value.isNotEmpty()) {
-            Text(text = value, fontSize = 13.sp, color = ScoreTraceColors.TextTertiaryLight)
+            Spacer(modifier = Modifier.width(Dimensions.SpacingSmallMedium))
+            Text(
+                text = value,
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                textAlign = TextAlign.End,
+            )
         }
     }
 }
@@ -211,9 +229,9 @@ private fun AboutDivider() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(start = Dimensions.SpacingMedium)
             .height(0.5.dp)
-            .padding(start = 16.dp)
-            .background(ScoreTraceColors.CardBorderLight),
+            .background(MaterialTheme.colorScheme.outlineVariant),
     )
 }
 
@@ -235,6 +253,7 @@ private val OPEN_SOURCE_LIBRARIES = listOf(
     OpenSourceLibrary("Authing Guard SDK", "Apache-2.0"),
     OpenSourceLibrary("Sonner (Compose Toast)", "Apache-2.0"),
     OpenSourceLibrary("Haze (dev.chrisbanes.haze)", "Apache-2.0"),
+    OpenSourceLibrary("Miuix (top.yukonga.miuix.kmp)", "Apache-2.0"),
 )
 
 /** 开源许可弹层：LazyColumn 展示第三方库与许可证。 */
@@ -250,35 +269,46 @@ private fun OpenSourceLicensesSheet(onDismiss: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 24.dp),
+                .padding(horizontal = Dimensions.SpacingMedium)
+                .padding(bottom = Dimensions.SpacingLarge),
         ) {
-            Text("开源许可", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ScoreTraceColors.TextPrimaryLight)
-            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "开源许可",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.height(Dimensions.SpacingXSmall))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(2.dp)
+                    .clip(RoundedCornerShape(1.dp))
                     .background(
                         Brush.horizontalGradient(listOf(ScoreTraceColors.BrandPrimary, ScoreTraceColors.AccentCyan)),
                     ),
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
                 items(OPEN_SOURCE_LIBRARIES, contentType = { "library" }) { lib ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 10.dp),
+                            .padding(vertical = Dimensions.SpacingSmallMedium),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             text = lib.name,
                             fontSize = 14.sp,
-                            color = ScoreTraceColors.TextPrimaryLight,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f),
                         )
-                        Text(text = lib.license, fontSize = 12.sp, color = ScoreTraceColors.TextTertiaryLight)
+                        Spacer(modifier = Modifier.width(Dimensions.SpacingSmallMedium))
+                        Text(
+                            text = lib.license,
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }

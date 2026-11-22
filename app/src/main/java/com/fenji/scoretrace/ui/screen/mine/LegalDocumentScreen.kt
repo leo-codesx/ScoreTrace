@@ -53,7 +53,7 @@ fun LegalDocumentScreen(
                         .weight(1f)
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp)
+                        .padding(horizontal = 16.dp)
                         .padding(top = 8.dp, bottom = 32.dp),
                 ) {
                     MarkdownText(markdown = text)

@@ -17,8 +17,8 @@ android {
         applicationId = "com.fenji.scoretrace"
         minSdk = 33
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.0.4"
+        versionCode = 6
+        versionName = "1.0.5.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -146,9 +146,12 @@ dependencies {
     // Toast（Compose Sonner）
     implementation(libs.sonner)
 
-    // KernelSU 风格模糊：Haze 2.0（含 haze-blur 扩展）
+    // KernelSU 风格模糊：Haze 2.1（含 haze-blur 扩展）
     implementation(libs.haze)
     implementation(libs.haze.blur)
+
+    // Miuix 设计语言（米 UI 风格主题色板与开关）
+    implementation(libs.miuix.ui)
 
     // 测试
     testImplementation(libs.junit)

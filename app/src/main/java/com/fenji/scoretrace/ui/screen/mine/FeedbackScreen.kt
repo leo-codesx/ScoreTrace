@@ -69,7 +69,7 @@ fun FeedbackScreen(onBack: () -> Unit) {
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = 16.dp),
             ) {
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -141,7 +141,7 @@ fun FeedbackScreen(onBack: () -> Unit) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
+                    .padding(horizontal = 16.dp)
                     .padding(bottom = 24.dp)
                     .height(52.dp)
                     .clip(RoundedCornerShape(26.dp))

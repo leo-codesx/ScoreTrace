@@ -1,5 +1,6 @@
 package com.fenji.scoretrace.ui.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +29,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.R
+import com.fenji.scoretrace.ui.theme.CardShape
+import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 import kotlin.math.roundToInt
 
@@ -62,107 +66,109 @@ fun ScoreOverviewCard(
     onDetailClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = CardShape,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(Dimensions.Hairline, ScoreTraceColors.CardBorderLight.copy(alpha = 0.7f)),
+        shadowElevation = Dimensions.ElevationCard,
     ) {
-        // 标题行
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = "成绩概览",
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp,
-                lineHeight = 19.sp,
-                color = ScoreTraceColors.TextPrimaryLight,
-            )
-            Spacer(modifier = Modifier.weight(1f))
+        Column(modifier = Modifier.padding(Dimensions.SpacingMedium)) {
+            // 标题行
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "成绩概览",
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 16.sp,
+                    lineHeight = 20.sp,
+                    color = ScoreTraceColors.TextPrimaryLight,
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Row(
+                    modifier = Modifier.clickable(onClick = onDetailClick),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "详情",
+                        fontSize = 14.sp,
+                        lineHeight = 17.sp,
+                        color = ScoreTraceColors.BrandPrimary,
+                    )
+                    Icon(
+                        painter = painterResource(R.drawable.ic_chevron_right),
+                        contentDescription = null,
+                        tint = ScoreTraceColors.BrandPrimary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
+
+            // 雷达图 + 进度条
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RadarChart(
+                    labels = subjects.map { it.name },
+                    values = subjects.map { it.rate },
+                    modifier = Modifier.size(130.dp),
+                )
+                Spacer(modifier = Modifier.width(Dimensions.SpacingMedium))
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    subjects.forEach { subject ->
+                        SubjectProgressRow(subject)
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
+
+            // 底部总分栏
             Row(
-                modifier = Modifier.clickable(onClick = onDetailClick),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(Dimensions.CornerSmall))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .padding(horizontal = Dimensions.SpacingSmallMedium, vertical = Dimensions.SpacingSmall),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "详情",
+                    text = totalScore?.let { score ->
+                        buildString {
+                            append("总分 ").append(score)
+                            if (rankText.isNotBlank()) append(" · ").append(rankText)
+                            if (!gradeRankText.isNullOrBlank()) append(" · ").append(gradeRankText)
+                        }
+                    } ?: "暂无成绩",
                     fontSize = 14.sp,
                     lineHeight = 17.sp,
-                    color = ScoreTraceColors.BrandPrimary,
+                    fontWeight = FontWeight.Medium,
+                    color = ScoreTraceColors.TextPrimaryLight,
                 )
-                Icon(
-                    painter = painterResource(R.drawable.ic_chevron_right),
-                    contentDescription = null,
-                    tint = ScoreTraceColors.BrandPrimary,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // 雷达图 + 进度条
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadarChart(
-                labels = subjects.map { it.name },
-                values = subjects.map { it.rate },
-                modifier = Modifier.size(130.dp),
-            )
-            Spacer(modifier = Modifier.width(16.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                subjects.forEach { subject ->
-                    SubjectProgressRow(subject)
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // 底部总分栏
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(ScoreTraceColors.PageBackgroundLight)
-                .padding(horizontal = 8.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = totalScore?.let { score ->
-                    buildString {
-                        append("总分 ").append(score)
-                        if (rankText.isNotBlank()) append(" · ").append(rankText)
-                        if (!gradeRankText.isNullOrBlank()) append(" · ").append(gradeRankText)
-                    }
-                } ?: "暂无成绩",
-                fontSize = 14.sp,
-                lineHeight = 17.sp,
-                fontWeight = FontWeight.Medium,
-                color = ScoreTraceColors.TextPrimaryLight,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            if (deltaText != null) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(
-                            if (deltaPositive) {
-                                ScoreTraceColors.SuccessGreen.copy(alpha = 0.12f)
-                            } else {
-                                ScoreTraceColors.ErrorRed.copy(alpha = 0.12f)
-                            },
+                Spacer(modifier = Modifier.weight(1f))
+                if (deltaText != null) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(5.dp))
+                            .background(
+                                if (deltaPositive) {
+                                    ScoreTraceColors.SuccessGreen.copy(alpha = 0.12f)
+                                } else {
+                                    ScoreTraceColors.ErrorRed.copy(alpha = 0.12f)
+                                },
+                            )
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                    ) {
+                        Text(
+                            text = deltaText,
+                            fontSize = 13.sp,
+                            lineHeight = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = if (deltaPositive) ScoreTraceColors.SuccessGreen else ScoreTraceColors.ErrorRed,
                         )
-                        .padding(horizontal = 8.dp, vertical = 3.dp),
-                ) {
-                    Text(
-                        text = deltaText,
-                        fontSize = 13.sp,
-                        lineHeight = 16.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = if (deltaPositive) ScoreTraceColors.SuccessGreen else ScoreTraceColors.ErrorRed,
-                    )
+                    }
                 }
             }
         }

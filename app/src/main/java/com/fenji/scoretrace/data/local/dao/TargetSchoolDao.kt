@@ -31,9 +31,9 @@ interface TargetSchoolDao {
     @Query("DELETE FROM target_schools")
     suspend fun clearAll()
 
-    @Query("SELECT COUNT(*) FROM target_schools WHERE userId IS NULL")
-    suspend fun countUnclaimed(): Int
+    @Query("SELECT COUNT(*) FROM target_schools WHERE userId IS NULL OR userId != :userId")
+    suspend fun countUnowned(userId: String): Int
 
-    @Query("UPDATE target_schools SET userId = :userId WHERE userId IS NULL")
-    suspend fun claimUnclaimed(userId: String): Int
+    @Query("UPDATE target_schools SET userId = :userId WHERE userId IS NULL OR userId != :userId")
+    suspend fun claimUnowned(userId: String): Int
 }

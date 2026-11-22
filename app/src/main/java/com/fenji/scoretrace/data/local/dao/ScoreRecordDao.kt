@@ -38,11 +38,11 @@ interface ScoreRecordDao {
     @Query("DELETE FROM score_records")
     suspend fun clearAll()
 
-    /** 尚未与账号绑定的记录数（用于首次登录时的迁移提示）。 */
-    @Query("SELECT COUNT(*) FROM score_records WHERE userId IS NULL")
-    suspend fun countUnclaimed(): Int
+    /** 尚未归属于当前账号的记录数（userId 为空、或属于旧账号），用于登录后的迁移提示。 */
+    @Query("SELECT COUNT(*) FROM score_records WHERE userId IS NULL OR userId != :userId")
+    suspend fun countUnowned(userId: String): Int
 
-    /** 把未认领的记录绑定到 [userId]，返回受影响行数。 */
-    @Query("UPDATE score_records SET userId = :userId WHERE userId IS NULL")
-    suspend fun claimUnclaimed(userId: String): Int
+    /** 把未归属于 [userId] 的记录绑定到该账号，返回受影响行数。 */
+    @Query("UPDATE score_records SET userId = :userId WHERE userId IS NULL OR userId != :userId")
+    suspend fun claimUnowned(userId: String): Int
 }

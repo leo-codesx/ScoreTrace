@@ -1,5 +1,6 @@
 package com.fenji.scoretrace.ui.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,6 +39,8 @@ import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import com.fenji.scoretrace.R
 import com.fenji.scoretrace.data.local.entity.TargetSchool
+import com.fenji.scoretrace.ui.theme.CardShape
+import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 import java.util.Locale
 
@@ -62,23 +66,28 @@ fun TargetSchoolCardNew(
     onLongClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .combinedClickable(
-                onClickLabel = if (targetSchool == null) "设定目标院校" else "编辑目标院校",
-                onLongClickLabel = "删除目标院校",
-                onLongClick = onLongClick.takeIf { targetSchool != null },
-                onClick = onClick,
-            )
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = CardShape,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(Dimensions.Hairline, ScoreTraceColors.CardBorderLight.copy(alpha = 0.7f)),
+        shadowElevation = Dimensions.ElevationCard,
     ) {
-        if (targetSchool == null) {
-            TargetSchoolEmptyContent()
-        } else {
-            TargetSchoolContent(targetSchool, logoUrl, tags, currentScore)
+        Column(
+            modifier = Modifier
+                .combinedClickable(
+                    onClickLabel = if (targetSchool == null) "设定目标院校" else "编辑目标院校",
+                    onLongClickLabel = "删除目标院校",
+                    onLongClick = onLongClick.takeIf { targetSchool != null },
+                    onClick = onClick,
+                )
+                .padding(Dimensions.SpacingMedium),
+        ) {
+            if (targetSchool == null) {
+                TargetSchoolEmptyContent()
+            } else {
+                TargetSchoolContent(targetSchool, logoUrl, tags, currentScore)
+            }
         }
     }
 }
@@ -88,32 +97,32 @@ private fun TargetSchoolEmptyContent() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
-                .size(34.dp)
-                .clip(RoundedCornerShape(11.dp))
+                .size(Dimensions.IconBox)
+                .clip(RoundedCornerShape(Dimensions.CornerSmall))
                 .background(ScoreTraceColors.SchoolPurple.copy(alpha = 0.15f)),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = "?",
-                fontSize = 17.sp,
-                lineHeight = 20.sp,
+                fontSize = 18.sp,
+                lineHeight = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = ScoreTraceColors.SchoolPurple,
             )
         }
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(Dimensions.SpacingSmallMedium))
         Column {
             Text(
                 text = "设定目标院校",
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 17.sp,
+                fontSize = 16.sp,
                 lineHeight = 20.sp,
                 color = ScoreTraceColors.TextPrimaryLight,
             )
             Text(
                 text = "点击设定你的目标大学和专业",
-                fontSize = 15.sp,
-                lineHeight = 18.sp,
+                fontSize = 13.sp,
+                lineHeight = 17.sp,
                 color = ScoreTraceColors.TextSecondaryLight,
             )
         }
@@ -130,24 +139,24 @@ private fun TargetSchoolContent(
     // 顶部行：校徽 + 学校信息 + 箭头
     Row(verticalAlignment = Alignment.CenterVertically) {
         SchoolLogoBlock(schoolName = targetSchool.schoolName, logoUrl = logoUrl)
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(Dimensions.SpacingSmallMedium))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = targetSchool.schoolName,
-                fontWeight = FontWeight.Bold,
-                fontSize = 17.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
                 lineHeight = 20.sp,
                 color = ScoreTraceColors.TextPrimaryLight,
             )
             if (tags.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     tags.forEach { SchoolTagChip(it) }
                 }
             }
             Text(
                 text = targetSchool.majorName,
-                fontSize = 14.sp,
+                fontSize = 13.sp,
                 lineHeight = 17.sp,
                 color = ScoreTraceColors.TextSecondaryLight,
             )
@@ -160,7 +169,7 @@ private fun TargetSchoolContent(
         )
     }
 
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
 
     // 三列分数：等宽均分，数字大小统一
     Row(
@@ -196,7 +205,7 @@ private fun TargetSchoolContent(
         )
     }
 
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
 
     // 达成率（当前分超过目标分时封顶 100%）
     val rate = if (targetSchool.targetScore > 0) {
@@ -226,18 +235,14 @@ private fun TargetSchoolContent(
             .fillMaxWidth()
             .height(6.dp)
             .clip(RoundedCornerShape(3.dp))
-            .background(ScoreTraceColors.CardBorderLight),
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth((rate / 100f).coerceIn(0f, 1f))
                 .height(6.dp)
                 .clip(RoundedCornerShape(3.dp))
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(ScoreTraceColors.BrandPrimary, ScoreTraceColors.BrandPrimaryLight),
-                    ),
-                ),
+                .background(ScoreTraceColors.BrandPrimary),
         )
     }
 }

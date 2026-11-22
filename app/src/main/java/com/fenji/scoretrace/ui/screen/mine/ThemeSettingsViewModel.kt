@@ -12,7 +12,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class ThemeSettingsUiState(
-    val themeMode: String = "system",
+    val themeStyle: String = "system",
+    val colorMode: String = "system",
+    val dynamicColor: Boolean = true,
     val enableBlur: Boolean = true,
     val enableLiquidGlass: Boolean = true,
     val enablePredictiveBack: Boolean = true,
@@ -23,21 +25,43 @@ class ThemeSettingsViewModel @Inject constructor(
     private val userPreferences: UserPreferences,
 ) : ViewModel() {
 
-    val state: StateFlow<ThemeSettingsUiState> = combine(
-        userPreferences.themeMode,
+    private val appearance = combine(
+        userPreferences.themeStyle,
+        userPreferences.colorMode,
+        userPreferences.dynamicColorEnabled,
+    ) { style, mode, dynamic -> Triple(style, mode, dynamic) }
+
+    private val toggles = combine(
         userPreferences.enableBlur,
         userPreferences.enableLiquidGlass,
         userPreferences.enablePredictiveBack,
-    ) { themeMode, blur, liquid, predictive ->
-        ThemeSettingsUiState(themeMode, blur, liquid, predictive)
+    ) { blur, liquid, predictive -> Triple(blur, liquid, predictive) }
+
+    val state: StateFlow<ThemeSettingsUiState> = combine(appearance, toggles) { appearance, toggles ->
+        ThemeSettingsUiState(
+            themeStyle = appearance.first,
+            colorMode = appearance.second,
+            dynamicColor = appearance.third,
+            enableBlur = toggles.first,
+            enableLiquidGlass = toggles.second,
+            enablePredictiveBack = toggles.third,
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = ThemeSettingsUiState(),
     )
 
-    fun setThemeMode(mode: String) {
-        viewModelScope.launch { userPreferences.setThemeMode(mode) }
+    fun setThemeStyle(style: String) {
+        viewModelScope.launch { userPreferences.setThemeStyle(style) }
+    }
+
+    fun setColorMode(mode: String) {
+        viewModelScope.launch { userPreferences.setColorMode(mode) }
+    }
+
+    fun setDynamicColor(enabled: Boolean) {
+        viewModelScope.launch { userPreferences.setDynamicColorEnabled(enabled) }
     }
 
     fun setEnableBlur(enabled: Boolean) {

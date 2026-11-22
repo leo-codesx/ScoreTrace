@@ -36,7 +36,7 @@ fun HistorySection(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -61,7 +61,7 @@ fun HistorySection(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 color = ScoreTraceColors.TextTertiaryLight,
-                modifier = Modifier.padding(horizontal = 20.dp),
+                modifier = Modifier.padding(horizontal = 16.dp),
             )
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -73,7 +73,7 @@ fun HistorySection(
                             pendingDelete = pendingDeleteName == item.examName,
                             onDeleteRequest = { onDeleteRequest(item) },
                             onClick = { onItemClick(item) },
-                            modifier = Modifier.padding(horizontal = 20.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp),
                         )
                     }
                 }
@@ -84,7 +84,7 @@ fun HistorySection(
 
         RecordGuideCard(
             onClick = onGuideClick,
-            modifier = Modifier.padding(horizontal = 20.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
 
         Spacer(modifier = Modifier.height(24.dp))

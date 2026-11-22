@@ -51,7 +51,8 @@ import com.fenji.scoretrace.ui.component.mine.SettingGroupTitle
 import com.fenji.scoretrace.ui.component.mine.SettingNavigateItem
 import com.fenji.scoretrace.ui.component.mine.SettingSwitchItem
 import com.fenji.scoretrace.ui.component.mine.UserProfileCard
-import com.fenji.scoretrace.ui.component.mine.themeModeLabel
+import com.fenji.scoretrace.ui.theme.colorModeLabel
+import com.fenji.scoretrace.ui.theme.themeStyleLabel
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 import com.fenji.scoretrace.util.AppToast
 
@@ -189,7 +190,7 @@ fun MineScreen(
                     icon = painterResource(R.drawable.ic_dark_mode),
                     iconBgColor = GraySlate,
                     title = "主题",
-                    value = themeModeLabel(state.themeMode),
+                    value = "${themeStyleLabel(state.themeStyle)} · ${colorModeLabel(state.colorMode)}",
                     onClick = onOpenThemeSettings,
                 )
                 SettingDivider()

@@ -57,8 +57,10 @@ data class MineUiState(
     val studyDays: Int = 0,
     /** 成绩记录：不同考试（examName）的场次数 */
     val examCount: Int = 0,
-    /** 主题模式：light / dark / system */
-    val themeMode: String = "system",
+    /** 主题风格：miuix / material / system */
+    val themeStyle: String = "system",
+    /** 明暗模式：light / dark / system / amoled */
+    val colorMode: String = "system",
     val autoPlayMusic: Boolean = true,
     /** 当前选科（3+1+2：1 门首选 + 2 门再选），来自 UserPreferences */
     val selectedSubjects: List<String> = emptyList(),
@@ -115,7 +117,7 @@ class MineViewModel @Inject constructor(
         )
 
     val uiState: StateFlow<MineUiState> = combine(
-        userPreferences.themeMode,
+        combine(userPreferences.themeStyle, userPreferences.colorMode) { style, mode -> style to mode },
         userPreferences.autoPlayMusic,
         userPreferences.gaokaoTimestamp,
         targetSchoolRepository.observeLatest(),
@@ -135,7 +137,7 @@ class MineViewModel @Inject constructor(
                 avatarPath = profile.second,
             )
         },
-    ) { themeMode, autoPlayMusic, gaokaoTimestamp, targetSchool, stats ->
+    ) { appearance, autoPlayMusic, gaokaoTimestamp, targetSchool, stats ->
         MineUiState(
             isLoading = false,
             examYear = examYearOf(gaokaoTimestamp),
@@ -147,7 +149,8 @@ class MineViewModel @Inject constructor(
             province = stats.province,
             nickname = stats.nickname,
             avatarPath = stats.avatarPath,
-            themeMode = themeMode,
+            themeStyle = appearance.first,
+            colorMode = appearance.second,
             autoPlayMusic = autoPlayMusic,
         )
     }.stateIn(
@@ -162,10 +165,6 @@ class MineViewModel @Inject constructor(
             _provinceStatus.value =
                 if (userPreferences.provinceLocated.first()) ProvinceStatus.Success else ProvinceStatus.Failed
         }
-    }
-
-    fun setThemeMode(mode: String) {
-        viewModelScope.launch { userPreferences.setThemeMode(mode) }
     }
 
     fun setAutoPlayMusic(value: Boolean) {

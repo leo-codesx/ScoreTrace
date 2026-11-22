@@ -41,7 +41,7 @@ fun DetailActionButtons(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 16.dp),
     ) {
         Box(
             modifier = Modifier

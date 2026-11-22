@@ -1,5 +1,6 @@
 package com.fenji.scoretrace.ui.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -22,20 +25,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.R
 import com.fenji.scoretrace.ui.screen.home.CountdownUiState
+import com.fenji.scoretrace.ui.theme.CardShape
+import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 
 /**
- * 蓝色渐变倒计时卡。
+ * 倒计时卡（M3 Surface 卡片）。
  * 左：日历图标 + 「距离XXXX年高考还有」+ 大数字天数
- * 右：时/分/秒 三个半透明方块
+ * 右：时/分/秒 三个 tonal 方块
  * 底部：年度进度条 + 「已过XX%」
  *
  * 卡片外壳不读取任何数值，各数值由独立子组件各自订阅自己的那一位，
@@ -47,35 +50,37 @@ fun CountdownCard(
     yearPassedPercent: Int,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(Brush.horizontalGradient(ScoreTraceColors.BrandGradient))
-            .padding(16.dp),
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = CardShape,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(Dimensions.Hairline, ScoreTraceColors.CardBorderLight.copy(alpha = 0.7f)),
+        shadowElevation = Dimensions.ElevationCard,
     ) {
-        CountdownHeader(countdown)
+        Column(modifier = Modifier.padding(Dimensions.SpacingMedium)) {
+            CountdownHeader(countdown)
 
-        Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DaysValue(countdown)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DaysValue(countdown)
 
-            Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.weight(1f))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TimeUnitBox(countdown, selector = { it.hours }, label = "时")
-                TimeUnitBox(countdown, selector = { it.minutes }, label = "分")
-                TimeUnitBox(countdown, selector = { it.seconds }, label = "秒", highlight = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimensions.SpacingSmall)) {
+                    TimeUnitBox(countdown, selector = { it.hours }, label = "时")
+                    TimeUnitBox(countdown, selector = { it.minutes }, label = "分")
+                    TimeUnitBox(countdown, selector = { it.seconds }, label = "秒", highlight = true)
+                }
             }
+
+            Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
+
+            YearProgress(yearPassedPercent)
         }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        YearProgress(yearPassedPercent)
     }
 }
 
@@ -89,14 +94,14 @@ private fun CountdownHeader(countdown: State<CountdownUiState>) {
         Icon(
             painter = painterResource(R.drawable.ic_calendar_month),
             contentDescription = null,
-            tint = Color.White.copy(alpha = 0.9f),
+            tint = ScoreTraceColors.BrandPrimary,
             modifier = Modifier.size(18.dp),
         )
-        Spacer(modifier = Modifier.width(6.dp))
+        Spacer(modifier = Modifier.width(Dimensions.SpacingSmall))
         Text(
             text = "距离${targetYear}年高考还有",
             fontSize = 15.sp,
-            color = Color.White.copy(alpha = 0.85f),
+            color = ScoreTraceColors.TextSecondaryLight,
         )
     }
 }
@@ -110,14 +115,14 @@ private fun DaysValue(countdown: State<CountdownUiState>) {
             text = days.toString(),
             fontSize = 56.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = ScoreTraceColors.TextPrimaryLight,
             lineHeight = 56.sp,
         )
-        Spacer(modifier = Modifier.width(4.dp))
+        Spacer(modifier = Modifier.width(Dimensions.SpacingXSmall))
         Text(
             text = "天",
             fontSize = 17.sp,
-            color = Color.White.copy(alpha = 0.9f),
+            color = ScoreTraceColors.TextSecondaryLight,
             modifier = Modifier.padding(bottom = 6.dp),
         )
     }
@@ -134,13 +139,14 @@ private fun YearProgress(yearPassedPercent: Int) {
             Text(
                 text = "年度进度",
                 fontSize = 12.sp,
-                color = Color.White.copy(alpha = 0.75f),
+                color = ScoreTraceColors.TextSecondaryLight,
             )
             Spacer(modifier = Modifier.weight(1f))
             Text(
                 text = "已过 $yearPassedPercent%",
                 fontSize = 12.sp,
-                color = Color.White.copy(alpha = 0.9f),
+                fontWeight = FontWeight.Medium,
+                color = ScoreTraceColors.TextPrimaryLight,
             )
         }
         Spacer(modifier = Modifier.height(6.dp))
@@ -149,14 +155,14 @@ private fun YearProgress(yearPassedPercent: Int) {
                 .fillMaxWidth()
                 .height(7.dp)
                 .clip(RoundedCornerShape(3.dp))
-                .background(Color.White.copy(alpha = 0.25f)),
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth((yearPassedPercent / 100f).coerceIn(0f, 1f))
                     .height(7.dp)
                     .clip(RoundedCornerShape(3.dp))
-                    .background(Color.White),
+                    .background(ScoreTraceColors.BrandPrimary),
             )
         }
     }
@@ -189,24 +195,36 @@ private fun CountdownUnit(
     value: String,
     highlight: Boolean = false,
 ) {
-    Column(
-        modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            // 半透明白底：秒比时分略亮，形成层级；alpha 提高以拉开白色数字的对比度
-            .background(Color.White.copy(alpha = if (highlight) 0.35f else 0.25f))
-            .padding(horizontal = 11.dp, vertical = 7.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    // 秒位用 primary 容器色强调，时分用高一级的表面色，避免在卡片上再叠一层渐变
+    val containerColor = if (highlight) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHighest
+    }
+    val contentColor = if (highlight) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    Surface(
+        shape = RoundedCornerShape(Dimensions.CornerSmall),
+        color = containerColor,
     ) {
-        Text(
-            text = value,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.ExtraBold,
-            color = Color.White,
-        )
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            color = Color.White.copy(alpha = 0.85f),
-        )
+        Column(
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = value,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = contentColor,
+            )
+            Text(
+                text = label,
+                fontSize = 11.sp,
+                color = contentColor.copy(alpha = 0.72f),
+            )
+        }
     }
 }

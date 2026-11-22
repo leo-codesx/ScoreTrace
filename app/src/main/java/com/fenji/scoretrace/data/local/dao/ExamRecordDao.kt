@@ -23,9 +23,9 @@ interface ExamRecordDao {
     @Query("DELETE FROM exam_records")
     suspend fun clearAll()
 
-    @Query("SELECT COUNT(*) FROM exam_records WHERE userId IS NULL")
-    suspend fun countUnclaimed(): Int
+    @Query("SELECT COUNT(*) FROM exam_records WHERE userId IS NULL OR userId != :userId")
+    suspend fun countUnowned(userId: String): Int
 
-    @Query("UPDATE exam_records SET userId = :userId WHERE userId IS NULL")
-    suspend fun claimUnclaimed(userId: String): Int
+    @Query("UPDATE exam_records SET userId = :userId WHERE userId IS NULL OR userId != :userId")
+    suspend fun claimUnowned(userId: String): Int
 }

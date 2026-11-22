@@ -58,6 +58,7 @@ import com.fenji.scoretrace.ui.music.MusicPlayerViewModel
 import com.fenji.scoretrace.ui.music.component.MusicFloatingPanel
 import com.fenji.scoretrace.ui.music.component.MusicPlaylistSheet
 import com.fenji.scoretrace.ui.theme.Dimens
+import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -326,10 +327,10 @@ private fun HomeScreenContent(
                 CountdownCard(
                     countdown = countdown,
                     yearPassedPercent = yearPassedPercent,
-                    modifier = Modifier.padding(horizontal = 12.dp),
+                    modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
 
                 // 目标院校卡
                 TargetSchoolCardNew(
@@ -339,10 +340,10 @@ private fun HomeScreenContent(
                     currentScore = state.latestTotalScore ?: state.targetSchool?.currentScore ?: 0,
                     onClick = onTargetClick,
                     onLongClick = onTargetLongClick,
-                    modifier = Modifier.padding(horizontal = 12.dp),
+                    modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
 
                 // 成绩概览卡（总分/排名/较上次变化均从数据库动态获取）
                 val delta = state.scoreDelta
@@ -354,30 +355,31 @@ private fun HomeScreenContent(
                     deltaText = delta?.takeIf { it != 0 }?.let { "较上次 ${if (it > 0) "↑" else "↓"}${kotlin.math.abs(it)} 分" },
                     deltaPositive = (delta ?: 0) >= 0,
                     onDetailClick = onDetailClick,
-                    modifier = Modifier.padding(horizontal = 12.dp),
+                    modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
 
                 // AI 重点卡
                 AiFocusCard(
                     title = "今日 AI 重点",
                     content = aiFocus,
                     onRefresh = onRefreshAiFocus,
-                    modifier = Modifier.padding(horizontal = 12.dp),
+                    modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
                 )
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
 
                 // 快捷功能
                 Text(
                     text = "快捷功能",
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
                     color = ScoreTraceColors.TextPrimaryLight,
-                    modifier = Modifier.padding(horizontal = 12.dp),
+                    modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
                 QuickActions(
                     actions = listOf(
                         QuickAction(
@@ -393,10 +395,10 @@ private fun HomeScreenContent(
                             onClick = onOpenAiScore,
                         ),
                     ),
-                    modifier = Modifier.padding(horizontal = 12.dp),
+                    modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
                 )
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
             }
         }
     }

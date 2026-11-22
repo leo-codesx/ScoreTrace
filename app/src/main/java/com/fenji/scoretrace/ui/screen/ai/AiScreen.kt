@@ -189,7 +189,7 @@ private fun WelcomeContent(
         AiQuickActionGrid(
             actions = actions,
             onActionClick = onActionClick,
-            modifier = Modifier.padding(horizontal = 20.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
 
         Spacer(modifier = Modifier.height(24.dp))

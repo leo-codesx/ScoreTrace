@@ -17,11 +17,18 @@ object Dimensions {
     val SpacingLarge = 24.dp
     val SpacingXLarge = 32.dp
 
-    // ── 圆角
+    // ── 圆角（统一规范：卡片 16 / 胶囊 32 / 按钮 24）
     val CornerSmall = 12.dp
     val CornerMedium = 16.dp
-    val CornerCard = 20.dp
+    val CornerCard = 16.dp
+    val CornerButton = 24.dp
+    val CornerPill = 32.dp
     val CornerLarge = 28.dp
+
+    // ── 卡片阴影（弥散阴影为主，描边只保留极细一档）
+    val Hairline = 0.5.dp
+    val ElevationCard = 2.dp
+    val ElevationFloating = 3.dp
 
     // ── 控件尺寸
     val IconBox = 40.dp

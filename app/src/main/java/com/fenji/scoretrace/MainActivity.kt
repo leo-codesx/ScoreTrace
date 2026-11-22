@@ -11,7 +11,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +32,9 @@ import com.fenji.scoretrace.ui.component.AppToastHost
 import com.fenji.scoretrace.ui.component.ForcedUpdateDialogHost
 import com.fenji.scoretrace.ui.navigation.AppNavHost
 import com.fenji.scoretrace.ui.screen.splash.SplashScreen
+import com.fenji.scoretrace.ui.theme.ColorMode
 import com.fenji.scoretrace.ui.theme.ScoreTraceTheme
+import com.fenji.scoretrace.ui.theme.ThemeStyle
 import com.fenji.scoretrace.util.AppLogger
 import com.fenji.scoretrace.util.AppToast
 import com.fenji.scoretrace.util.CrashHandler
@@ -68,8 +69,12 @@ class MainActivity : ComponentActivity() {
         AppLogger.i("AppStart", "MainActivity onCreate")
         // 同步读取一次主题偏好作首帧初值：否则首帧会先按「跟随系统」渲染，拿到持久化值后再切，
         // 在「深色/浅色」与系统不一致时出现一次闪色（旧数据 install -r 时更明显）。
-        val initialThemeMode = runCatching { runBlocking { userPreferences.themeMode.first() } }
-            .getOrDefault("system")
+        val initialColorMode = runCatching { runBlocking { userPreferences.colorMode.first() } }
+            .getOrDefault(ColorMode.SYSTEM.value)
+        val initialThemeStyle = runCatching { runBlocking { userPreferences.themeStyle.first() } }
+            .getOrDefault(ThemeStyle.SYSTEM.value)
+        val initialDynamicColor = runCatching { runBlocking { userPreferences.dynamicColorEnabled.first() } }
+            .getOrDefault(true)
         // 启动海报上的高考倒计时：优先用用户设置的高考日期，读不到时回退默认日期。
         val initialGaokaoTimestamp = runCatching { runBlocking { userPreferences.gaokaoTimestamp.first() } }
             .getOrDefault(DateUtils.defaultGaokaoTimestamp())
@@ -89,17 +94,22 @@ class MainActivity : ComponentActivity() {
                 delay(SPLASH_MIN_DURATION_MS)
                 keepSplash = false
             }
-            val themeMode by userPreferences.themeMode.collectAsStateWithLifecycle(initialValue = initialThemeMode)
+            val colorMode by userPreferences.colorMode.collectAsStateWithLifecycle(
+                initialValue = initialColorMode,
+            )
+            val themeStyle by userPreferences.themeStyle.collectAsStateWithLifecycle(
+                initialValue = initialThemeStyle,
+            )
+            val dynamicColor by userPreferences.dynamicColorEnabled.collectAsStateWithLifecycle(
+                initialValue = initialDynamicColor,
+            )
             val enableBlur by userPreferences.enableBlur.collectAsStateWithLifecycle(initialValue = true)
             val enableLiquidGlass by userPreferences.enableLiquidGlass.collectAsStateWithLifecycle(initialValue = true)
             val enablePredictiveBack by userPreferences.enablePredictiveBack.collectAsStateWithLifecycle(initialValue = true)
-            val darkTheme = when (themeMode) {
-                "light" -> false
-                "dark" -> true
-                else -> isSystemInDarkTheme()
-            }
             ScoreTraceTheme(
-                darkTheme = darkTheme,
+                themeStyle = ThemeStyle.fromValue(themeStyle),
+                colorMode = ColorMode.fromValue(colorMode),
+                dynamicColor = dynamicColor,
                 enableBlur = enableBlur,
                 enableLiquidGlass = enableLiquidGlass,
                 enablePredictiveBack = enablePredictiveBack,
@@ -116,7 +126,7 @@ class MainActivity : ComponentActivity() {
                             onBottomBarVisibleChange = { bottomBarVisible = it },
                         )
                         AppToastHost(
-                            bottomPadding = if (bottomBarVisible) 72.dp else 16.dp,
+                            bottomPadding = if (bottomBarVisible) 88.dp else 16.dp,
                             modifier = Modifier.align(Alignment.BottomCenter),
                         )
                         ForcedUpdateDialogHost()

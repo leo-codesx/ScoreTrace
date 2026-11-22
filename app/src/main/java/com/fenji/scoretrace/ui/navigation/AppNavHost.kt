@@ -146,10 +146,10 @@ fun AppNavHost(
         currentRoute == Screen.UserAgreement.route ||
         (currentRoute == Screen.AI.route && imeVisible)
 
-    // 悬浮底栏高度 = 8dp 上边距 + 64dp Pill + 8dp 下边距 + 系统导航栏；不随内容变化。
+    // 悬浮底栏高度 = 64dp Pill + 16dp 悬浮下边距 + 系统导航栏；Scaffold 底部固定预留 80dp。
     // 内容区不再让 Scaffold 扣除这段高度，而是自己延伸到 Pill 后方，Haze/液态玻璃才有可采样的背板。
     val barBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val bottomContentPadding = if (hideBottomBar) 0.dp else 80.dp + barBottomPadding + 8.dp
+    val bottomContentPadding = if (hideBottomBar) 0.dp else 80.dp + barBottomPadding
 
     LaunchedEffect(hideBottomBar) { onBottomBarVisibleChange(!hideBottomBar) }
 
@@ -551,8 +551,9 @@ fun AppNavHost(
             title = { Text("迁移本地数据？") },
             text = {
                 Text(
-                    "检测到你之前记录了 ${data.scoreRecords} 条成绩、${data.targetSchools} 个学习目标" +
-                        "。是否将它们绑定到当前账号？",
+                    "检测到本机有 ${data.scoreRecords} 条成绩、${data.targetSchools} 个学习目标" +
+                        "不属于当前账号（旧账号或未绑定）。是否绑定到当前账号？" +
+                        "不绑定只是不展示，不会删除任何数据。",
                 )
             },
             confirmButton = {
@@ -562,8 +563,7 @@ fun AppNavHost(
                 ) { Text("迁移") }
             },
             dismissButton = {
-                TextButton(onClick = { migrationViewModel.dismiss() }) { Text("暂不迁移") }
-            },
+                TextButton(onClick = { migrationViewModel.dismiss() }) { Text("暂不迁移") }            },
         )
     }
 }

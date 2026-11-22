@@ -23,15 +23,12 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenji.scoretrace.R
+import com.fenji.scoretrace.ui.component.mine.SettingSwitch
 import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.ContainerShape
 import com.fenji.scoretrace.ui.theme.Dimensions
@@ -70,12 +68,24 @@ fun ThemeSettingsScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
-                ThemePreviewCard()
+                ThemePreviewCard(
+                    enableBlur = state.enableBlur,
+                    enableLiquidGlass = state.enableLiquidGlass,
+                )
                 Spacer(modifier = Modifier.height(Dimensions.SpacingLarge))
 
-                ThemeModeSelector(
-                    current = state.themeMode,
-                    onSelect = viewModel::setThemeMode,
+                ThemeOptionLabel("主题风格")
+                ThemeStyleSelector(
+                    current = state.themeStyle,
+                    onSelect = viewModel::setThemeStyle,
+                )
+
+                Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
+
+                ThemeOptionLabel("颜色模式")
+                ColorModeSelector(
+                    current = state.colorMode,
+                    onSelect = viewModel::setColorMode,
                 )
 
                 Spacer(modifier = Modifier.height(Dimensions.SpacingMedium))
@@ -87,9 +97,17 @@ fun ThemeSettingsScreen(
                         .background(MaterialTheme.colorScheme.surface),
                 ) {
                     KernelSwitchRow(
+                        iconRes = R.drawable.ic_auto_awesome,
+                        title = "动态取色",
+                        subtitle = "跟随壁纸生成配色（Material You / Monet）",
+                        checked = state.dynamicColor,
+                        onCheckedChange = viewModel::setDynamicColor,
+                    )
+                    KernelDivider()
+                    KernelSwitchRow(
                         iconRes = R.drawable.ic_kernel_blur,
                         title = "模糊",
-                        subtitle = "启用顶栏和底栏的模糊效果",
+                        subtitle = "启用底部导航栏的背景模糊",
                         checked = state.enableBlur,
                         onCheckedChange = viewModel::setEnableBlur,
                     )
@@ -159,7 +177,10 @@ private fun ThemeTopBar(onBack: () -> Unit) {
 }
 
 @Composable
-private fun ThemePreviewCard() {
+private fun ThemePreviewCard(
+    enableBlur: Boolean,
+    enableLiquidGlass: Boolean,
+) {
     Box(
         modifier = Modifier
             .width(196.dp)
@@ -214,28 +235,55 @@ private fun ThemePreviewCard() {
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
+            // 迷你底栏预览：随「模糊 / 液态玻璃」开关实时变化，方便在设置页直接确认效果
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(34.dp)
                     .clip(RoundedCornerShape(17.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .background(
+                        if (enableBlur) {
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
+                        } else {
+                            MaterialTheme.colorScheme.surface
+                        },
+                    )
+                    .border(
+                        0.5.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                        RoundedCornerShape(17.dp),
+                    )
                     .padding(horizontal = 10.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                listOf(
-                    ScoreTraceColors.BrandPrimary,
-                    MaterialTheme.colorScheme.onSurface,
-                    MaterialTheme.colorScheme.onSurface,
-                    MaterialTheme.colorScheme.onSurface,
-                ).forEach { color ->
+                val primary = MaterialTheme.colorScheme.primary
+                repeat(4) { index ->
+                    val selected = index == 0
                     Box(
                         modifier = Modifier
-                            .size(if (color == ScoreTraceColors.BrandPrimary) 12.dp else 9.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(color),
-                    )
+                            .size(width = if (selected) 24.dp else 9.dp, height = if (selected) 16.dp else 9.dp)
+                            .clip(RoundedCornerShape(if (selected) 6.dp else 3.dp))
+                            .background(
+                                when {
+                                    !selected -> MaterialTheme.colorScheme.onSurface
+                                    enableLiquidGlass -> primary.copy(alpha = 0.15f)
+                                    else -> primary
+                                },
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (selected) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(
+                                        if (enableLiquidGlass) primary else MaterialTheme.colorScheme.onPrimary,
+                                    ),
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -243,7 +291,56 @@ private fun ThemePreviewCard() {
 }
 
 @Composable
-private fun ThemeModeSelector(
+private fun ThemeOptionLabel(text: String) {
+    Text(
+        text = text,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Medium,
+        color = ScoreTraceColors.TextTertiaryLight,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = Dimensions.SpacingSmall, start = 4.dp),
+    )
+}
+
+/** 主题风格三选一：米 UI / Material / 跟随系统。 */
+@Composable
+private fun ThemeStyleSelector(
+    current: String,
+    onSelect: (String) -> Unit,
+) {
+    ThemeOptionRow(
+        options = listOf(
+            "miuix" to "米 UI",
+            "material" to "Material",
+            "system" to "跟随系统",
+        ),
+        current = current,
+        onSelect = onSelect,
+    )
+}
+
+/** 颜色模式四选一：跟随系统 / 浅色 / 深色 / AMOLED。 */
+@Composable
+private fun ColorModeSelector(
+    current: String,
+    onSelect: (String) -> Unit,
+) {
+    ThemeOptionRow(
+        options = listOf(
+            "system" to "跟随系统",
+            "light" to "浅色",
+            "dark" to "深色",
+            "amoled" to "纯黑",
+        ),
+        current = current,
+        onSelect = onSelect,
+    )
+}
+
+@Composable
+private fun ThemeOptionRow(
+    options: List<Pair<String, String>>,
     current: String,
     onSelect: (String) -> Unit,
 ) {
@@ -251,12 +348,8 @@ private fun ThemeModeSelector(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Dimensions.SpacingSmall),
     ) {
-        listOf(
-            "system" to "跟随系统",
-            "light" to "浅色",
-            "dark" to "深色",
-        ).forEach { (mode, label) ->
-            val selected = mode == current
+        options.forEach { (value, label) ->
+            val selected = value == current
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -272,7 +365,7 @@ private fun ThemeModeSelector(
                         else MaterialTheme.colorScheme.outlineVariant,
                         shape = RoundedCornerShape(18.dp),
                     )
-                    .clickable { onSelect(mode) },
+                    .clickable { onSelect(value) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -296,44 +389,54 @@ private fun KernelSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = Dimensions.SpacingMedium, vertical = Dimensions.SpacingSmallMedium),
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            painter = painterResource(iconRes),
-            contentDescription = null,
-            tint = ScoreTraceColors.TextPrimaryLight,
-            modifier = Modifier.size(22.dp),
-        )
-        Spacer(modifier = Modifier.width(Dimensions.SpacingSmallMedium))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
-                color = ScoreTraceColors.TextPrimaryLight,
+        // 左侧文字区单独点击：与右侧 Switch 互不嵌套，避免一次点击触发两次取反
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .clickable { onCheckedChange(!checked) }
+                .padding(
+                    start = Dimensions.SpacingMedium,
+                    end = Dimensions.SpacingSmall,
+                    top = Dimensions.SpacingSmallMedium,
+                    bottom = Dimensions.SpacingSmallMedium,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = ScoreTraceColors.TextPrimaryLight,
+                modifier = Modifier.size(22.dp),
             )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                fontSize = 12.sp,
-                color = ScoreTraceColors.TextSecondaryLight,
-            )
+            Spacer(modifier = Modifier.width(Dimensions.SpacingSmallMedium))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = ScoreTraceColors.TextPrimaryLight,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    fontSize = 12.sp,
+                    color = ScoreTraceColors.TextSecondaryLight,
+                )
+            }
         }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                uncheckedThumbColor = Color.White,
-                uncheckedTrackColor = MaterialTheme.colorScheme.outlineVariant,
-                uncheckedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+        Box(
+            modifier = Modifier.padding(
+                start = Dimensions.SpacingSmall,
+                end = Dimensions.SpacingMedium,
+                top = Dimensions.SpacingSmallMedium,
+                bottom = Dimensions.SpacingSmallMedium,
             ),
-        )
+        ) {
+            SettingSwitch(checked = checked, onCheckedChange = onCheckedChange)
+        }
     }
 }
 

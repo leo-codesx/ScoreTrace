@@ -29,9 +29,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.R
+import com.fenji.scoretrace.ui.theme.LocalThemeStyle
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.ThemeStyle
 import com.fenji.scoretrace.ui.theme.pressScale
 import com.fenji.scoretrace.ui.theme.rememberPressSource
+import top.yukonga.miuix.kmp.basic.Switch as MiuixSwitch
 
 /** 分组标题（「学习」「偏好」「数据」「关于」）。 */
 @Composable
@@ -41,7 +44,7 @@ fun SettingGroupTitle(title: String, modifier: Modifier = Modifier) {
         fontSize = 13.sp,
         fontWeight = FontWeight.Medium,
         color = ScoreTraceColors.TextTertiaryLight,
-        modifier = modifier.padding(start = 24.dp, top = 20.dp, bottom = 8.dp),
+        modifier = modifier.padding(start = 20.dp, top = 20.dp, bottom = 8.dp),
     )
 }
 
@@ -54,7 +57,7 @@ fun SettingGroup(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surface),
     ) {
@@ -172,15 +175,38 @@ fun SettingSwitchItem(
                 color = ScoreTraceColors.TextSecondaryLight,
             )
         }
+        SettingSwitch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+/**
+ * 开关控件：米 UI 风格用 Miuix 原生 Switch，Material 风格用 Material 3 Switch。
+ *
+ * Miuix Switch 依赖 MiuixTheme 提供的色板与 LocalIndication，因此只在 MIUIX 风格下使用。
+ */
+@Composable
+fun SettingSwitch(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (LocalThemeStyle.current == ThemeStyle.MIUIX) {
+        MiuixSwitch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = modifier,
+        )
+    } else {
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
+            modifier = modifier,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = ScoreTraceColors.BrandPrimary,
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
                 checkedBorderColor = Color.Transparent,
-                uncheckedThumbColor = Color.White,
-                uncheckedTrackColor = Color(0xFFCBD5E1),
+                uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 uncheckedBorderColor = Color.Transparent,
             ),
         )

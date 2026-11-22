@@ -32,6 +32,7 @@ import com.fenji.scoretrace.ui.component.score.LatestExamCard
 import com.fenji.scoretrace.ui.component.score.ScoreTopBar
 import com.fenji.scoretrace.ui.component.score.ScoreFilterSheet
 import com.fenji.scoretrace.ui.component.score.TotalTrendCard
+import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 
 /**
@@ -88,7 +89,7 @@ fun ScoreScreenNew(
                         .verticalScroll(rememberScrollState())
                         .padding(top = 8.dp)
                         .padding(bottom = bottomContentPadding),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     LatestExamCard(
                         examName = state.latestExamName,
@@ -99,7 +100,7 @@ fun ScoreScreenNew(
                         classRank = state.classRank,
                         gradeRank = state.gradeRank,
                         totalRate = state.totalRate,
-                        modifier = Modifier.padding(horizontal = 20.dp),
+                        modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
                     )
 
                     TotalTrendCard(
@@ -108,7 +109,7 @@ fun ScoreScreenNew(
                         selectedRange = state.trendRange,
                         onRangeChange = viewModel::setTrendRange,
                         title = state.trendTitle,
-                        modifier = Modifier.padding(horizontal = 20.dp),
+                        modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
                     )
 
                     AnalysisCard(
@@ -122,7 +123,7 @@ fun ScoreScreenNew(
                         currentTotalScore = state.latestTotalScore,
                         selectedSubject = state.selectedSubject,
                         onSubjectChange = viewModel::setSelectedSubject,
-                        modifier = Modifier.padding(horizontal = 20.dp),
+                        modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
                     )
 
                     HistorySection(

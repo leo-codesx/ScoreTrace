@@ -69,18 +69,42 @@ class UserPreferences @Inject constructor(
     }
 
     /**
-     * 主题模式：[THEME_LIGHT] 浅色 / [THEME_DARK] 深色 / [THEME_SYSTEM] 跟随系统。
+     * 明暗模式：light / dark / system / amoled。
      *
-     * 兼容旧版布尔开关：未写过 theme_mode 时，若旧键 dark_theme 为 true 则视为深色，否则跟随系统。
+     * 兼容存量数据：未写过 color_mode 时回落到旧版 theme_mode（light / dark / system），
+     * 再回落到更早的布尔开关 dark_theme。
      */
-    val themeMode: Flow<String> = context.dataStore.data.map { preferences ->
-        preferences[KEY_THEME_MODE]
-            ?: if (preferences[KEY_DARK_THEME] == true) THEME_DARK else THEME_SYSTEM
+    val colorMode: Flow<String> = context.dataStore.data.map { preferences ->
+        preferences[KEY_COLOR_MODE]
+            ?: preferences[KEY_THEME_MODE]
+            ?: if (preferences[KEY_DARK_THEME] == true) COLOR_DARK else COLOR_SYSTEM
     }
 
-    suspend fun setThemeMode(mode: String) {
+    suspend fun setColorMode(mode: String) {
         context.dataStore.edit { preferences ->
-            preferences[KEY_THEME_MODE] = mode
+            preferences[KEY_COLOR_MODE] = mode
+        }
+    }
+
+    /** 主题风格：miuix（米 UI 风格）/ material（Material 3）/ system（跟随系统默认，即 Material）。 */
+    val themeStyle: Flow<String> = context.dataStore.data.map { preferences ->
+        preferences[KEY_THEME_STYLE] ?: STYLE_SYSTEM
+    }
+
+    suspend fun setThemeStyle(style: String) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_THEME_STYLE] = style
+        }
+    }
+
+    /** Material You 动态取色（壁纸取色）；Miuix 风格下同样生效（Monet）。 */
+    val dynamicColorEnabled: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[KEY_DYNAMIC_COLOR] ?: true
+    }
+
+    suspend fun setDynamicColorEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_DYNAMIC_COLOR] = enabled
         }
     }
 
@@ -290,6 +314,9 @@ class UserPreferences @Inject constructor(
         val KEY_ENABLE_PREDICTIVE_BACK = booleanPreferencesKey("enable_predictive_back")
         val KEY_DARK_THEME = booleanPreferencesKey("dark_theme")
         val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
+        val KEY_COLOR_MODE = stringPreferencesKey("color_mode")
+        val KEY_THEME_STYLE = stringPreferencesKey("theme_style")
+        val KEY_DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val KEY_SELECTED_SUBJECTS = stringPreferencesKey("selected_subjects")
         val KEY_PROVINCE = stringPreferencesKey("province")
         val KEY_PROVINCE_LOCATED = booleanPreferencesKey("province_located")
@@ -307,9 +334,9 @@ class UserPreferences @Inject constructor(
         const val DEFAULT_SELECTED_SUBJECTS = "物理,化学,生物"
         const val DEFAULT_NICKNAME = "备考人"
 
-        const val THEME_LIGHT = "light"
-        const val THEME_DARK = "dark"
-        const val THEME_SYSTEM = "system"
+        const val COLOR_DARK = "dark"
+        const val COLOR_SYSTEM = "system"
+        const val STYLE_SYSTEM = "system"
 
         /** 默认省份：项目面向云南考生，存量用户无该字段时回落到此值。 */
         const val DEFAULT_PROVINCE = "云南"

@@ -13,8 +13,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * 首次登录后的本地数据迁移：检测到未绑定账号的本机数据时弹窗询问是否绑定。
- * 每个进程只检测一次（[checked]），避免反复打扰。
+ * 首次登录后的本地数据迁移：检测到不属于当前账号的本机数据（旧账号或未绑定）时弹窗询问是否绑定。
+ * 每个进程只检测一次（[checked]），避免反复打扰；用户选「暂不迁移」只关闭弹窗，不删除任何数据，
+ * 下次冷启动会再次询问。
  */
 @HiltViewModel
 class DataMigrationViewModel @Inject constructor(

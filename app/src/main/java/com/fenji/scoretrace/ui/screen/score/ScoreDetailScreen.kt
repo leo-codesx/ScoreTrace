@@ -91,20 +91,20 @@ fun ScoreDetailScreen(
                         classRank = state.classRank,
                         gradeRank = state.gradeRank,
                         deltaFromLast = state.deltaFromLast,
-                        modifier = Modifier.padding(horizontal = 20.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp),
                     )
 
                     SubjectDetailList(
                         subjects = state.subjects,
                         onWrongQuestionsClick = { AppToast.info("错题本功能开发中") },
-                        modifier = Modifier.padding(horizontal = 20.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp),
                     )
 
                     ScoreDistributionCard(
                         segments = state.segments,
                         myScore = state.totalScore,
                         totalClassStudents = state.classStudentCount,
-                        modifier = Modifier.padding(horizontal = 20.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp),
                     )
 
                     DetailActionButtons(

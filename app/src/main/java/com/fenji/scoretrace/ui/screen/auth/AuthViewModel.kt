@@ -72,10 +72,14 @@ class AuthViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            // 先作废旧用户池的会话，再订阅登录态：避免首帧拿旧 userInfo 误判为已登录
+            authRepository.dropStaleSession()
             authRepository.observeCurrentUser().collect { user ->
                 _uiState.update { it.copy(isLoggedIn = user != null, user = user) }
             }
         }
+        // access token 2 小时过期：启动时用 refresh_token 续期，refresh_token 也失效则回登录页
+        viewModelScope.launch { authRepository.refreshSessionIfNeeded() }
     }
 
     fun sendSmsCode(phone: String) {

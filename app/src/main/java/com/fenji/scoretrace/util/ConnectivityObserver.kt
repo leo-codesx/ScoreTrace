@@ -15,6 +15,16 @@ import kotlinx.coroutines.flow.distinctUntilChanged
  * 用 [ConnectivityManager.registerDefaultNetworkCallback] 感知网络变化，覆盖
  * 连接建立/断开/能力变化三种时机。仅依赖 Android 框架，无需额外依赖。
  */
+/** 一次性判断当前是否有已校验的公网连接；需要订阅变化时用 [observeOnlineStatus]。 */
+fun Context.isOnline(): Boolean {
+    val connectivityManager =
+        getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    val capabilities = connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)
+        ?: return false
+    return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+}
+
 fun Context.observeOnlineStatus(): Flow<Boolean> = callbackFlow {
     val connectivityManager =
         getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
