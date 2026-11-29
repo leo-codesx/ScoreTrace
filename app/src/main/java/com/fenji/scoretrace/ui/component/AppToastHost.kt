@@ -72,7 +72,7 @@ fun AppToastHost(
             darkTheme = dark,
             showCloseButton = false,
             contentColor = { toast -> toastAccent(toast.type, scheme, dark) },
-            border = { BorderStroke(1.dp, scheme.outlineVariant) },
+            border = { BorderStroke(Dimensions.Hairline, scheme.outlineVariant.copy(alpha = 0.7f)) },
             background = { SolidColor(scheme.surfaceContainerHigh) },
             shape = { RoundedCornerShape(Dimensions.CornerCard) },
             elevation = 10.dp,

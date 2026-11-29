@@ -18,7 +18,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.ui.screen.score.ScoreSegment
+import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import java.util.Locale
 
 /** 班级分数段分布卡：标题 + 柱状图 + 说明文字。 */
@@ -41,7 +43,8 @@ fun ScoreDistributionCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .softCardShadow()
+            .clip(CardShape)
             .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp),
     ) {

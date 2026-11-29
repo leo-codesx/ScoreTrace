@@ -45,7 +45,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fenji.scoretrace.ui.theme.CardShape
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import com.fenji.scoretrace.util.DateUtils
 import java.util.Date
 
@@ -110,13 +113,14 @@ fun ScoreInputTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Mod
     }
 }
 
-/** 录入页统一的分组卡片容器：圆角 16dp、白底、内边距 14dp。 */
+/** 录入页统一的分组卡片容器：圆角 24dp、白底 + 弥散阴影、内边距 14dp。 */
 @Composable
 fun ScoreSectionCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .softCardShadow()
+            .clip(CardShape)
             .background(MaterialTheme.colorScheme.surface)
             .padding(14.dp),
     ) {
@@ -318,7 +322,7 @@ fun SaveBar(enabled: Boolean, onSave: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = Dimens.PageHorizontal, vertical = 12.dp),
         ) {
             val shape = RoundedCornerShape(24.dp)
             Box(

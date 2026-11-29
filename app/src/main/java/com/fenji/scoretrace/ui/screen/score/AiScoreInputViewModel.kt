@@ -4,11 +4,13 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fenji.scoretrace.data.local.AiConfigStore
 import com.fenji.scoretrace.data.local.UserPreferences
-import com.fenji.scoretrace.data.remote.glm.dto.ScoreSheetType
+import com.fenji.scoretrace.data.model.AiModelConfig
+import com.fenji.scoretrace.data.model.ScoreSheetType
+import com.fenji.scoretrace.data.repository.AiException
 import com.fenji.scoretrace.data.repository.ExamRecordRepository
-import com.fenji.scoretrace.data.repository.GlmException
-import com.fenji.scoretrace.data.repository.GlmVisionRepository
+import com.fenji.scoretrace.data.repository.GenericAiRepository
 import com.fenji.scoretrace.data.repository.NotificationRepository
 import com.fenji.scoretrace.data.repository.NotificationType
 import com.fenji.scoretrace.data.repository.ScoreRecordRepository
@@ -54,7 +56,8 @@ class AiScoreInputViewModel @Inject constructor(
     private val scoreRecordRepository: ScoreRecordRepository,
     private val examRecordRepository: ExamRecordRepository,
     private val notificationRepository: NotificationRepository,
-    private val glmVisionRepository: GlmVisionRepository,
+    private val aiRepository: GenericAiRepository,
+    private val aiConfigStore: AiConfigStore,
     private val userPreferences: UserPreferences,
     private val rateLimiter: RateLimiter,
     @param:ApplicationContext private val appContext: Context,
@@ -67,6 +70,24 @@ class AiScoreInputViewModel @Inject constructor(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = scoreFormSubjects(emptyList()),
+        )
+
+    /** 当前是否已配置 AI 模型（决定上传卡下方提示条文案）。 */
+    val aiConfigured: StateFlow<Boolean> = aiConfigStore.config
+        .map { it.isConfigured }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = aiConfigStore.current().isConfigured,
+        )
+
+    /** 当前配置的模型是否支持视觉识图；false 时阻止拍照识别（不扣额度）。 */
+    val visionSupported: StateFlow<Boolean> = aiConfigStore.config
+        .map { it.supportsVision }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = aiConfigStore.current().supportsVision,
         )
 
     /** 分阶段 loading 文案；null 表示不在识别中 */
@@ -114,6 +135,16 @@ class AiScoreInputViewModel @Inject constructor(
      */
     fun onImagePicked(image: Uri) {
         if (_loadingStage.value != null) return
+        // 未配置 / 不支持视觉：提示后直接返回，不消耗拍照识分额度
+        val config = aiConfigStore.current()
+        if (!config.isConfigured) {
+            AppToast.warning(AiModelConfig.NOT_CONFIGURED_TIP)
+            return
+        }
+        if (!config.supportsVision) {
+            AppToast.warning(AiModelConfig.VISION_UNSUPPORTED_TIP)
+            return
+        }
         // 先占位，避免额度校验期间重复选图导致重复请求/重复扣额
         _loadingStage.value = "正在校验额度…"
         viewModelScope.launch {
@@ -135,7 +166,7 @@ class AiScoreInputViewModel @Inject constructor(
             pendingImageDataUrl = dataUrl
             AppLogger.i("AiVision", "imageDataUrlLen=${dataUrl.length}")
             _loadingStage.value = "正在判断图片类型…"
-            glmVisionRepository.detectSheetType(dataUrl)
+            aiRepository.detectSheetType(dataUrl)
                 .onSuccess { auto ->
                     AppLogger.i("AiVision", "autoType=$auto userType=null")
                     when (auto) {
@@ -148,7 +179,7 @@ class AiScoreInputViewModel @Inject constructor(
                     }
                 }
                 .onFailure { error ->
-                    val code = (error as? GlmException)?.code
+                    val code = (error as? AiException)?.code
                     AppLogger.e("AiVision", "detect failed code=$code", error)
                     val message = when (code) {
                         CODE_CONTENT_REVIEW -> "图片可能含敏感内容，请更换或手动选择类型"
@@ -157,6 +188,15 @@ class AiScoreInputViewModel @Inject constructor(
                     }
                     fallbackToManualSelection(message)
                 }
+        }
+    }
+
+    /** 进入页面时检查一次模型配置：未配置 / 不支持视觉时给出提示（不扣额度）。 */
+    fun checkVisionAvailabilityOnEnter() {
+        val config = aiConfigStore.current()
+        when {
+            !config.isConfigured -> AppToast.warning(AiModelConfig.NOT_CONFIGURED_TIP)
+            !config.supportsVision -> AppToast.warning(AiModelConfig.VISION_UNSUPPORTED_TIP)
         }
     }
 
@@ -177,7 +217,7 @@ class AiScoreInputViewModel @Inject constructor(
 
     private suspend fun extractWithType(dataUrl: String, type: ScoreSheetType) {
         if (_loadingStage.value == null) _loadingStage.value = "正在提取成绩…"
-        val result = glmVisionRepository.recognizeScoreSheet(dataUrl, type, name = null, onStage = ::onStage)
+        val result = aiRepository.recognizeScoreSheet(dataUrl, type, name = null, onStage = ::onStage)
         handleVisionResult(result, dataUrl)
     }
 
@@ -191,7 +231,7 @@ class AiScoreInputViewModel @Inject constructor(
         _recognizeOutcome.value = null
         _loadingStage.value = "正在查找 $trimmed 的成绩…"
         viewModelScope.launch {
-            val result = glmVisionRepository.recognizeScoreSheet(
+            val result = aiRepository.recognizeScoreSheet(
                 dataUrl,
                 ScoreSheetType.CLASS_RANKING,
                 name = trimmed,
@@ -259,7 +299,7 @@ class AiScoreInputViewModel @Inject constructor(
                     is VisionResult.Error -> {
                         stopLoading()
                         _recognizeOutcome.value = RecognizeOutcome.FAILED
-                        _parseHint.value = describeError(GlmException(vision.code, vision.message))
+                        _parseHint.value = describeError(AiException(vision.code, vision.message))
                         // 内容审核（1301）：让用户重新选择类型 / 更换图片
                         if (vision.code == CODE_CONTENT_REVIEW) {
                             _reopenTypeSelector.value = true
@@ -309,7 +349,7 @@ class AiScoreInputViewModel @Inject constructor(
 
     /** 把识别错误翻译成用户可读文案：常见码给友好提示，其余带具体错误码。 */
     private fun describeError(error: Throwable): String {
-        val code = (error as? GlmException)?.code
+        val code = (error as? AiException)?.code
         return when {
             code == CODE_NOT_FOUND -> "未找到该姓名，请检查输入"
             code == "1305" -> "识别失败：服务繁忙，请稍后重试，也可手动录入"

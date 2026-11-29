@@ -55,6 +55,7 @@ import com.fenji.scoretrace.ui.component.ai.AiQuickActionGrid
 import com.fenji.scoretrace.ui.component.ai.AiTopBar
 import com.fenji.scoretrace.ui.component.ai.AiWelcomeHero
 import com.fenji.scoretrace.ui.component.ai.ChatBubble
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 import com.fenji.scoretrace.util.AppToast
 import kotlinx.coroutines.delay
@@ -72,6 +73,7 @@ fun AiScreen(
     bottomPadding: Dp = 0.dp,
     onOpenHistory: () -> Unit = {},
     onOpenAiScore: (pickImage: Boolean) -> Unit = {},
+    onOpenAiModelSettings: () -> Unit = {},
     loadConversationId: Long = -1L,
     newChatTick: Long = 0L,
     onCommandConsumed: () -> Unit = {},
@@ -99,6 +101,10 @@ fun AiScreen(
             viewModel.onNewChat()
             onCommandConsumed()
         }
+    }
+    // ViewModel 检测到未配置 AI 模型：toast 已在 VM 内提示，这里负责跳转设置页
+    LaunchedEffect(Unit) {
+        viewModel.openAiModelSettings.collect { onOpenAiModelSettings() }
     }
     // 外部（如成绩详情「AI分析本次考试」）注入的问题：直接发起对话后消费
     LaunchedEffect(pendingPrompt) {
@@ -189,7 +195,7 @@ private fun WelcomeContent(
         AiQuickActionGrid(
             actions = actions,
             onActionClick = onActionClick,
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -233,7 +239,7 @@ private fun ChatList(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+        contentPadding = PaddingValues(horizontal = Dimens.PageHorizontal, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(messages, key = { it.id }, contentType = { "message" }) { message ->

@@ -40,8 +40,10 @@ import com.fenji.scoretrace.R
 import com.fenji.scoretrace.ui.component.mine.SettingSwitch
 import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.ContainerShape
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 
 /** KernelSU 风格主题设置：主题模式 + 模糊 / 悬浮底栏 / 液态玻璃 / 预测性返回开关。 */
 @Composable
@@ -63,7 +65,7 @@ fun ThemeSettingsScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Dimensions.SpacingMedium)
+                    .padding(horizontal = Dimens.PageHorizontal)
                     .padding(bottom = Dimensions.SpacingLarge),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -93,6 +95,7 @@ fun ThemeSettingsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .softCardShadow()
                         .clip(CardShape)
                         .background(MaterialTheme.colorScheme.surface),
                 ) {
@@ -185,9 +188,9 @@ private fun ThemePreviewCard(
         modifier = Modifier
             .width(196.dp)
             .height(272.dp)
-            .clip(RoundedCornerShape(28.dp))
+            .softCardShadow(shape = CardShape)
+            .clip(CardShape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(28.dp))
             .padding(12.dp),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -350,20 +353,16 @@ private fun ThemeOptionRow(
     ) {
         options.forEach { (value, label) ->
             val selected = value == current
+            val optionShape = RoundedCornerShape(24.dp)
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .height(52.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .softCardShadow(elevation = 6.dp, shape = optionShape)
+                    .clip(optionShape)
                     .background(
-                        if (selected) MaterialTheme.colorScheme.surface
-                        else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    )
-                    .border(
-                        width = 1.dp,
-                        color = if (selected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outlineVariant,
-                        shape = RoundedCornerShape(18.dp),
+                        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                        else MaterialTheme.colorScheme.surface,
                     )
                     .clickable { onSelect(value) },
                 contentAlignment = Alignment.Center,

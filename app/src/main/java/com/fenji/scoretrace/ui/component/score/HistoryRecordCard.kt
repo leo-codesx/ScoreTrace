@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.R
 import com.fenji.scoretrace.ui.screen.score.ExamHistoryItem
+import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import java.time.format.DateTimeFormatter
 
 /** 单条考试历史卡片，支持左滑露出删除按钮。左滑松手时只发起删除请求（不直接删），交由外层弹二次确认。 */
@@ -67,7 +68,7 @@ fun HistoryRecordCard(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(CardShape)
                     .background(ScoreTraceColors.ErrorRed),
                 contentAlignment = Alignment.CenterEnd,
             ) {
@@ -91,7 +92,8 @@ fun HistoryRecordCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .softCardShadow(elevation = 6.dp, shape = CardShape)
+                .clip(CardShape)
                 .background(MaterialTheme.colorScheme.surface)
                 .clickable(onClick = onClick)
                 .padding(horizontal = 14.dp, vertical = 14.dp),

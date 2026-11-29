@@ -8,7 +8,7 @@ import android.util.Base64
 import java.io.ByteArrayOutputStream
 
 /**
- * 把相册图片压缩为 base64 data URL，供 GLM-4V 直接读取（无需上传）。
+ * 把相册图片压缩为 base64 data URL，供支持 OpenAI Vision 的模型直接读取（无需上传）。
  *
  * 限制：智谱要求单图 < 5MB、像素 ≤ 6000×6000，因此先按最长边 [maxDim] 采样压缩，
  * 再以 JPEG [quality] 编码，通常可稳定压到 1MB 以内。

@@ -8,8 +8,8 @@ import com.fenji.scoretrace.data.local.UserPreferences
 import com.fenji.scoretrace.data.local.entity.ExamRecord
 import com.fenji.scoretrace.data.local.entity.ScoreRecord
 import com.fenji.scoretrace.data.local.entity.TargetSchool
-import com.fenji.scoretrace.data.remote.deepseek.dto.ChatRequest
-import com.fenji.scoretrace.data.repository.DeepSeekRepository
+import com.fenji.scoretrace.data.remote.ai.AiMessage
+import com.fenji.scoretrace.data.repository.GenericAiRepository
 import com.fenji.scoretrace.data.repository.ExamRecordRepository
 import com.fenji.scoretrace.data.repository.NotificationRepository
 import com.fenji.scoretrace.data.repository.NotificationType
@@ -88,7 +88,7 @@ class HomeViewModel @Inject constructor(
     private val subjectRepository: SubjectRepository,
     private val schoolRepository: SchoolRepository,
     private val examRecordRepository: ExamRecordRepository,
-    private val deepSeekRepository: DeepSeekRepository,
+    private val aiRepository: GenericAiRepository,
     private val notificationRepository: NotificationRepository,
     @param:ApplicationContext private val appContext: Context,
 ) : ViewModel() {
@@ -280,8 +280,9 @@ class HomeViewModel @Inject constructor(
     }
 
     /**
-     * 今日 AI 重点：仅当「当天生成过 **且** 数据指纹一致」时才用缓存；否则调用 DeepSeek
-     * 依据最近成绩生成一条，写入 DataStore 并生成一条「AI 建议」通知。
+     * 今日 AI 重点：仅当「当天生成过 **且** 数据指纹一致」时才用缓存；否则调用用户配置的
+     * OpenAI 兼容模型依据最近成绩生成一条，写入 DataStore 并生成一条「AI 建议」通知。
+     * 未配置模型时静默保留默认文案，不弹 toast，避免启动时打扰用户。
      */
     private suspend fun loadOrGenerateAiFocus(signal: String, force: Boolean = false) {
         val today = LocalDate.now().toString()
@@ -290,6 +291,10 @@ class HomeViewModel @Inject constructor(
         val cached = userPreferences.aiFocus.first()
         if (!force && cachedDate == today && cachedSignal == signal && !cached.isNullOrBlank()) {
             _aiFocus.value = stripMarkdown(cached)
+            return
+        }
+        if (!aiRepository.isConfigured()) {
+            _aiFocus.value = stripMarkdown(cached?.takeIf { it.isNotBlank() } ?: DEFAULT_AI_FOCUS)
             return
         }
         val scoreSummary = buildScoreSummary()
@@ -304,11 +309,9 @@ class HomeViewModel @Inject constructor(
             要求：结合各科得分率，指出最该补的科目/知识点，并给出一条今天就能执行的具体行动；
             不要泛泛而谈，要引用上面的分数或目标院校。
         """.trimIndent()
-        val result = deepSeekRepository.chat(listOf(ChatRequest.Message(role = "user", content = prompt)))
+        val result = aiRepository.chat(listOf(AiMessage(role = "user", content = prompt)))
         val focus = stripMarkdown(
-            result.getOrNull()
-                ?.choices?.firstOrNull()?.message?.content?.trim()
-                ?.takeIf { it.isNotBlank() }
+            result.getOrNull()?.trim()?.takeIf { it.isNotBlank() }
                 ?: cached?.takeIf { it.isNotBlank() }
                 ?: DEFAULT_AI_FOCUS,
         )

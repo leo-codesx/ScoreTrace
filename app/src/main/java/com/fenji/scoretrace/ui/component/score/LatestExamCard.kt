@@ -20,7 +20,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import java.util.Locale
 
 /** 最近一次考试概览卡：考试名+日期、变化标签、总分、排名与得分率。 */
@@ -42,7 +44,8 @@ fun LatestExamCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .softCardShadow()
+            .clip(CardShape)
             .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp),
     ) {

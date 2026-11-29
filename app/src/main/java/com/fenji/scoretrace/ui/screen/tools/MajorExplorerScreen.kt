@@ -55,8 +55,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenji.scoretrace.ui.screen.auth.AuthGradientButton
 import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.ContainerShape
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import com.fenji.scoretrace.util.AppToast
 
 private val FirstChoices = listOf("物理", "历史")
@@ -100,8 +102,8 @@ fun MajorExplorerScreen(
                     .weight(1f)
                     .fillMaxWidth(),
                 contentPadding = PaddingValues(
-                    start = Dimensions.SpacingMedium,
-                    end = Dimensions.SpacingMedium,
+                    start = Dimens.PageHorizontal,
+                    end = Dimens.PageHorizontal,
                     bottom = Dimensions.SpacingLarge,
                 ),
                 verticalArrangement = Arrangement.spacedBy(Dimensions.SpacingSmall),
@@ -168,6 +170,7 @@ fun MajorExplorerScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .softCardShadow()
                                     .clip(CardShape)
                                     .background(MaterialTheme.colorScheme.surface)
                                     .padding(Dimensions.SpacingLarge),
@@ -278,6 +281,7 @@ private fun MajorGroupCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow()
             .clip(CardShape)
             .background(MaterialTheme.colorScheme.surface)
             .animateContentSize(),

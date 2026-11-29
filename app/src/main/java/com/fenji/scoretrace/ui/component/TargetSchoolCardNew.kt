@@ -1,6 +1,5 @@
 package com.fenji.scoretrace.ui.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -42,6 +41,7 @@ import com.fenji.scoretrace.data.local.entity.TargetSchool
 import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import java.util.Locale
 
 /**
@@ -67,11 +67,11 @@ fun TargetSchoolCardNew(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .softCardShadow(),
         shape = CardShape,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(Dimensions.Hairline, ScoreTraceColors.CardBorderLight.copy(alpha = 0.7f)),
-        shadowElevation = Dimensions.ElevationCard,
     ) {
         Column(
             modifier = Modifier
@@ -97,17 +97,20 @@ private fun TargetSchoolEmptyContent() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
-                .size(Dimensions.IconBox)
+                .size(44.dp)
                 .clip(RoundedCornerShape(Dimensions.CornerSmall))
-                .background(ScoreTraceColors.SchoolPurple.copy(alpha = 0.15f)),
+                .background(
+                    Brush.linearGradient(
+                        listOf(ScoreTraceColors.BrandPrimary, ScoreTraceColors.AccentCyan),
+                    ),
+                ),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = "?",
-                fontSize = 18.sp,
-                lineHeight = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = ScoreTraceColors.SchoolPurple,
+            Icon(
+                painter = painterResource(R.drawable.ic_school),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(22.dp),
             )
         }
         Spacer(modifier = Modifier.width(Dimensions.SpacingSmallMedium))
@@ -266,7 +269,7 @@ private fun SchoolLogoBlock(schoolName: String, logoUrl: String?) {
     Box(
         modifier = Modifier
             .size(48.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(Dimensions.CornerSmall))
             .background(
                 Brush.linearGradient(
                     listOf(ScoreTraceColors.SchoolPurple, ScoreTraceColors.SchoolPurpleLight),

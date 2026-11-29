@@ -37,8 +37,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenji.scoretrace.data.repository.NotificationType
 import com.fenji.scoretrace.ui.component.ai.MarkdownText
 import com.fenji.scoretrace.ui.theme.CardShape
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -81,12 +83,13 @@ fun NotificationDetailScreen(
                         .weight(1f)
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = Dimensions.SpacingMedium)
+                        .padding(horizontal = Dimens.PageHorizontal)
                         .padding(bottom = Dimensions.SpacingLarge),
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .softCardShadow()
                             .clip(CardShape)
                             .background(MaterialTheme.colorScheme.surface)
                             .padding(Dimensions.SpacingLarge),

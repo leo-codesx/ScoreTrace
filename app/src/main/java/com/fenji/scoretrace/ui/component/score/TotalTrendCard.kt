@@ -24,7 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.ui.screen.score.TrendPoint
 import com.fenji.scoretrace.ui.screen.score.TrendRange
+import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 
 /** 趋势卡：标题 + 时间范围切换 + 折线图 + 目标虚线 + 底部统计。 */
 @Composable
@@ -39,7 +41,8 @@ fun TotalTrendCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .softCardShadow()
+            .clip(CardShape)
             .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp),
     ) {

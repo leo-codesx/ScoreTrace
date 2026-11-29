@@ -1,7 +1,6 @@
 package com.fenji.scoretrace.ui.component.ai
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.ui.screen.ai.AiQuickAction
 import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 
 /**
  * "试试这样问"六宫格快捷入口。
@@ -81,16 +80,9 @@ private fun QuickActionCard(
     Column(
         modifier = modifier
             .height(128.dp)
-            .shadow(
-                elevation = 6.dp,
-                shape = shape,
-                clip = false,
-                ambientColor = ScoreTraceColors.BrandPrimary.copy(alpha = 0.06f),
-                spotColor = ScoreTraceColors.BrandPrimary.copy(alpha = 0.08f),
-            )
+            .softCardShadow(elevation = 8.dp, shape = shape)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), shape)
             .clickable(onClick = onClick)
             .padding(14.dp),
         verticalArrangement = Arrangement.SpaceBetween,

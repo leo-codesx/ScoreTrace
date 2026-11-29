@@ -11,10 +11,12 @@ import com.fenji.scoretrace.data.local.entity.ExamRecord
 import com.fenji.scoretrace.data.local.entity.ScoreRecord
 import com.fenji.scoretrace.data.local.entity.Subject
 import com.fenji.scoretrace.data.local.entity.TargetSchool
+import com.fenji.scoretrace.data.model.AiModelConfig
 import com.fenji.scoretrace.data.model.ScoreLine
-import com.fenji.scoretrace.data.remote.deepseek.dto.ChatRequest
+import com.fenji.scoretrace.data.remote.ai.AiMessage
+import com.fenji.scoretrace.data.repository.AiNotConfiguredException
 import com.fenji.scoretrace.data.repository.ConversationRepository
-import com.fenji.scoretrace.data.repository.DeepSeekRepository
+import com.fenji.scoretrace.data.repository.GenericAiRepository
 import com.fenji.scoretrace.data.repository.ExamRecordRepository
 import com.fenji.scoretrace.data.repository.ProvinceScoreRepository
 import com.fenji.scoretrace.data.repository.ScoreRecordRepository
@@ -34,9 +36,12 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -114,7 +119,7 @@ data class UserContext(
 
 @HiltViewModel
 class AiViewModel @Inject constructor(
-    private val repository: DeepSeekRepository,
+    private val repository: GenericAiRepository,
     private val conversationRepository: ConversationRepository,
     private val userPreferences: UserPreferences,
     private val scoreRecordRepository: ScoreRecordRepository,
@@ -128,6 +133,10 @@ class AiViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(AiUiState())
     val uiState: StateFlow<AiUiState> = _uiState.asStateFlow()
+
+    /** 未配置 AI 模型的一次性事件：由 AiScreen 收集后调用 onOpenAiModelSettings 跳转设置页。 */
+    private val _openAiModelSettings = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val openAiModelSettings: SharedFlow<Unit> = _openAiModelSettings.asSharedFlow()
 
     private val _messages = MutableStateFlow<List<ChatMessage>>(emptyList())
     val messages: StateFlow<List<ChatMessage>> = _messages.asStateFlow()
@@ -230,6 +239,11 @@ class AiViewModel @Inject constructor(
     fun sendMessage(text: String) {
         val trimmed = text.trim()
         if (trimmed.isEmpty() || _isLoading.value) return
+        // 未配置模型：提示并跳转设置页，不消耗每日额度
+        if (!repository.isConfigured()) {
+            notifyAiNotConfigured()
+            return
+        }
         // 先占位，避免额度校验期间用户连点导致重复请求/重复扣额
         _isLoading.value = true
         viewModelScope.launch {
@@ -258,7 +272,7 @@ class AiViewModel @Inject constructor(
         // 历史消息（不含正在流式填充的空 AI 消息）
         val history = _messages.value
             .filter { !it.isStreaming }
-            .map { ChatRequest.Message(role = it.role, content = it.content) }
+            .map { AiMessage(role = it.role, content = it.content) }
 
         streamJob = viewModelScope.launch {
             val conversationId = ensureConversation(trimmed)
@@ -283,6 +297,11 @@ class AiViewModel @Inject constructor(
                 finishStreaming(assistantId)
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: AiNotConfiguredException) {
+                // 配置在请求过程中被清空等竞态：同样提示 + 跳转设置，并移除空的占位气泡
+                notifyAiNotConfigured()
+                _messages.value = _messages.value.filterNot { it.id == assistantId }
+                _isLoading.value = false
             } catch (e: Exception) {
                 val message = e.message ?: "请求失败，请重试"
                 AppToast.error(message)
@@ -311,6 +330,12 @@ class AiViewModel @Inject constructor(
         val lastUser = _messages.value[lastUserIndex]
         _messages.value = _messages.value.take(lastUserIndex)
         sendMessage(lastUser.content)
+    }
+
+    /** 未配置 AI 模型：toast 提示并发出跳转设置页事件。 */
+    private fun notifyAiNotConfigured() {
+        AppToast.warning(AiModelConfig.NOT_CONFIGURED_TIP)
+        _openAiModelSettings.tryEmit(Unit)
     }
 
     /** 新建对话：清空消息并中断进行中的流式请求。 */
@@ -379,7 +404,7 @@ class AiViewModel @Inject constructor(
     }
 
     /**
-     * 首轮回复落库后，让 DeepSeek 生成一个 6-10 字短标题写入该会话；
+     * 首轮回复落库后，让当前配置的 AI 模型生成一个 6-10 字短标题写入该会话；
      * 每个会话只生成一次，接口失败/超时时回退为「首条提问前 15 字」。
      */
     private suspend fun maybeGenerateTitle(conversationId: Long) {
@@ -390,10 +415,9 @@ class AiViewModel @Inject constructor(
         val prompt = "用 6-10 个字概括以下对话主题，只返回标题文本，不要引号：\n用户：$firstUser\nAI：${firstAi.take(200)}"
         val generated = runCatching {
             repository.chat(
-                messages = listOf(ChatRequest.Message(role = "user", content = prompt)),
+                messages = listOf(AiMessage(role = "user", content = prompt)),
                 systemPrompt = TITLE_SYSTEM_PROMPT,
             ).getOrNull()
-                ?.choices?.firstOrNull()?.message?.content
                 ?.trim()
                 ?.trim('"', '\u201C', '\u201D', '\n', ' ', '。')
                 ?.take(20)

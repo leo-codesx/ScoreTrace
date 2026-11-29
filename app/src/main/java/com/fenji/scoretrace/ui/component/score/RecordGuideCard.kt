@@ -1,7 +1,6 @@
 package com.fenji.scoretrace.ui.component.score
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,13 +34,8 @@ fun RecordGuideCard(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(ScoreTraceColors.BrandPrimary.copy(alpha = 0.04f))
-            .border(
-                width = 1.dp,
-                color = ScoreTraceColors.BrandPrimary.copy(alpha = 0.25f),
-                shape = RoundedCornerShape(12.dp),
-            )
+            .clip(RoundedCornerShape(20.dp))
+            .background(ScoreTraceColors.BrandPrimary.copy(alpha = 0.06f))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

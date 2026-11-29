@@ -72,6 +72,7 @@ fun MineScreen(
     onOpenFeedback: () -> Unit = {},
     onOpenAccountSettings: () -> Unit = {},
     onOpenThemeSettings: () -> Unit = {},
+    onOpenAiModelSettings: () -> Unit = {},
     onNavigateHome: () -> Unit = {},
     bottomContentPadding: Dp = 0.dp,
     viewModel: MineViewModel = hiltViewModel(),
@@ -187,6 +188,15 @@ fun MineScreen(
             SettingGroupTitle("偏好")
             SettingGroup {
                 SettingNavigateItem(
+                    icon = painterResource(R.drawable.ic_ai_logo),
+                    iconBgColor = ScoreTraceColors.BrandPrimary,
+                    title = "AI 模型设置",
+                    value = state.aiModelLabel,
+                    subtitle = "自填 OpenAI 兼容接口，用于 AI 对话与拍照识分",
+                    onClick = onOpenAiModelSettings,
+                )
+                SettingDivider()
+                SettingNavigateItem(
                     icon = painterResource(R.drawable.ic_dark_mode),
                     iconBgColor = GraySlate,
                     title = "主题",
@@ -273,7 +283,7 @@ fun MineScreen(
             onDismissRequest = { showClearDataDialog = false },
             title = { Text("清除全部数据？") },
             text = {
-                Text("将删除本机保存的成绩、目标院校、任务、通知、计时记录与 AI 对话，并重置所有设置。该操作不可撤销。")
+                Text("将删除本机保存的成绩、目标院校、任务、通知、计时记录、AI 对话与 AI 模型配置（含 API Key），并重置所有设置。该操作不可撤销。")
             },
             confirmButton = {
                 TextButton(

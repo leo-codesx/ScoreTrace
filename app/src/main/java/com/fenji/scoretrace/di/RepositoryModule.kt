@@ -3,7 +3,6 @@ package com.fenji.scoretrace.di
 import com.fenji.scoretrace.data.repository.DefaultConversationRepository
 import com.fenji.scoretrace.data.repository.DefaultAuthRepository
 import com.fenji.scoretrace.data.repository.DefaultExamRecordRepository
-import com.fenji.scoretrace.data.repository.DefaultGlmVisionRepository
 import com.fenji.scoretrace.data.repository.DefaultLocalDataMigrationRepository
 import com.fenji.scoretrace.data.repository.DefaultMajorRepository
 import com.fenji.scoretrace.data.repository.DefaultMusicRepository
@@ -20,7 +19,6 @@ import com.fenji.scoretrace.data.repository.DefaultTargetSchoolRepository
 import com.fenji.scoretrace.data.repository.ConversationRepository
 import com.fenji.scoretrace.data.repository.AuthRepository
 import com.fenji.scoretrace.data.repository.ExamRecordRepository
-import com.fenji.scoretrace.data.repository.GlmVisionRepository
 import com.fenji.scoretrace.data.repository.LocalDataMigrationRepository
 import com.fenji.scoretrace.data.repository.MajorRepository
 import com.fenji.scoretrace.data.repository.MusicRepository
@@ -72,9 +70,6 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindConversationRepository(impl: DefaultConversationRepository): ConversationRepository
-
-    @Binds
-    abstract fun bindGlmVisionRepository(impl: DefaultGlmVisionRepository): GlmVisionRepository
 
     @Binds
     abstract fun bindProvinceScoreRepository(impl: DefaultProvinceScoreRepository): ProvinceScoreRepository

@@ -29,11 +29,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.R
+import com.fenji.scoretrace.ui.theme.CardShape
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.LocalThemeStyle
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 import com.fenji.scoretrace.ui.theme.ThemeStyle
 import com.fenji.scoretrace.ui.theme.pressScale
 import com.fenji.scoretrace.ui.theme.rememberPressSource
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import top.yukonga.miuix.kmp.basic.Switch as MiuixSwitch
 
 /** 分组标题（「学习」「偏好」「数据」「关于」）。 */
@@ -57,8 +60,9 @@ fun SettingGroup(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .padding(horizontal = Dimens.PageHorizontal)
+            .softCardShadow()
+            .clip(CardShape)
             .background(MaterialTheme.colorScheme.surface),
     ) {
         content()

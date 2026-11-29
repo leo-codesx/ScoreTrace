@@ -50,10 +50,15 @@ class AuthViewModel @Inject constructor(
     )
 
     /**
-     * [isLoggedIn] 初值同步读本地登录态：首帧就要正确，否则已登录用户会先闪一下登录页。
+     * [isLoggedIn] 与 [user] 初值都同步读本地会话快照：首帧就要正确，否则已登录用户会先闪一下登录页。
      * 之后由 [AuthRepository.observeCurrentUser] 驱动刷新。
      */
-    private val _uiState = MutableStateFlow(UiState(isLoggedIn = authRepository.isLoggedIn()))
+    private val _uiState = MutableStateFlow(
+        UiState(
+            isLoggedIn = authRepository.isLoggedIn(),
+            user = authRepository.currentUserSnapshot(),
+        ),
+    )
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     private val _toast = MutableSharedFlow<ToastMessage>(extraBufferCapacity = 4)
@@ -78,8 +83,8 @@ class AuthViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoggedIn = user != null, user = user) }
             }
         }
-        // access token 2 小时过期：启动时用 refresh_token 续期，refresh_token 也失效则回登录页
-        viewModelScope.launch { authRepository.refreshSessionIfNeeded() }
+        // 冷启动的 SDK 恢复与 token 续期统一由 MainActivity 的 warmUpSession 触发，
+        // 这里不再重复调用，避免两处同时 autoLogin。
     }
 
     fun sendSmsCode(phone: String) {

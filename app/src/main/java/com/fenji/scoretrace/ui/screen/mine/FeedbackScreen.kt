@@ -1,7 +1,6 @@
 package com.fenji.scoretrace.ui.screen.mine
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 import com.fenji.scoretrace.util.AppToast
 
@@ -69,7 +69,7 @@ fun FeedbackScreen(onBack: () -> Unit) {
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = Dimens.PageHorizontal),
             ) {
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -107,8 +107,8 @@ fun FeedbackScreen(onBack: () -> Unit) {
 
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .border(1.dp, ScoreTraceColors.CardBorderLight, RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .clickable { AppToast.info("即将支持") }
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -141,7 +141,7 @@ fun FeedbackScreen(onBack: () -> Unit) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = Dimens.PageHorizontal)
                     .padding(bottom = 24.dp)
                     .height(52.dp)
                     .clip(RoundedCornerShape(26.dp))
@@ -172,12 +172,11 @@ private fun TypeChip(text: String, selected: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .clip(CircleShape)
             .background(
-                if (selected) ScoreTraceColors.BrandPrimary.copy(alpha = 0.10f) else MaterialTheme.colorScheme.surface,
-            )
-            .border(
-                width = 1.dp,
-                color = if (selected) ScoreTraceColors.BrandPrimary else ScoreTraceColors.CardBorderLight,
-                shape = CircleShape,
+                if (selected) {
+                    ScoreTraceColors.BrandPrimary.copy(alpha = 0.12f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),

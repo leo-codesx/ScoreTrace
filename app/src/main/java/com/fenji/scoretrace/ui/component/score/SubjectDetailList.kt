@@ -29,7 +29,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.R
 import com.fenji.scoretrace.ui.screen.score.SubjectDetail
+import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import java.util.Locale
 
 /** 各科明细卡：标题行 + 六科列表（分数/满分/得分率/班均/超越百分比/进度条）。 */
@@ -42,7 +44,8 @@ fun SubjectDetailList(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .softCardShadow()
+            .clip(CardShape)
             .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp),
     ) {

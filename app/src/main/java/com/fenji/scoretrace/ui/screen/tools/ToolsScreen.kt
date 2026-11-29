@@ -35,9 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.R
 import com.fenji.scoretrace.ui.theme.CardShape
-import com.fenji.scoretrace.ui.theme.ContainerShape
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import com.fenji.scoretrace.util.AppToast
 
 /**
@@ -60,7 +61,7 @@ fun ToolsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = Dimensions.SpacingMedium, vertical = Dimensions.SpacingSmallMedium),
+                    .padding(horizontal = Dimens.PageHorizontal, vertical = Dimensions.SpacingSmallMedium),
             ) {
                 Text(
                     text = "工具",
@@ -81,7 +82,7 @@ fun ToolsScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Dimensions.SpacingMedium)
+                    .padding(horizontal = Dimens.PageHorizontal)
                     .padding(bottom = Dimensions.SpacingLarge + bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(Dimensions.SpacingSmall),
             ) {
@@ -201,7 +202,8 @@ private fun ToolRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(ContainerShape)
+            .softCardShadow(elevation = 8.dp, shape = CardShape)
+            .clip(CardShape)
             .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onClick)
             .padding(Dimensions.SpacingMedium),
@@ -210,7 +212,7 @@ private fun ToolRow(
         Box(
             modifier = Modifier
                 .size(Dimensions.IconBox)
-                .clip(ContainerShape)
+                .clip(RoundedCornerShape(Dimensions.CornerSmall))
                 .background(tint.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center,
         ) {

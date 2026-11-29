@@ -14,9 +14,14 @@ import com.fenji.scoretrace.util.isOnline
 import com.google.gson.Gson
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -40,14 +45,32 @@ interface AuthRepository {
     /** 当前登录用户；null 表示未登录。登录/退出后通过 Flow 即时刷新。 */
     fun observeCurrentUser(): Flow<AuthUser?>
 
-    /** 本地是否存在当前用户池的登录态（读 SDK 从磁盘恢复的用户，不发起网络请求）。 */
+    /**
+     * 本地是否存在当前用户池的登录态。
+     *
+     * 判定只看「会话标记」：该标记在登录/续期成功时写入、退出/注销/换池时清除。
+     * 不再依赖 [Authing.getCurrentUser()]——SDK 的 currentUser 要等 autoLogin 之后才恢复，
+     * 进程冷启动时读它必然为 null，会把已登录用户误判成未登录（重启掉登录的根因）。
+     */
     fun isLoggedIn(): Boolean
+
+    /**
+     * 同步读取本地登录态的用户快照（进程重启首帧用）。
+     * 不含 SDK 恢复，也不做网络请求；DTO 解析失败时返回 null。
+     */
+    fun currentUserSnapshot(): AuthUser?
 
     /**
      * 清掉不属于当前 Authing 用户池的历史会话。
      * SDK 的磁盘缓存不区分 App ID，换池后旧 token 对新池无效，必须先作废再让用户重新登录。
      */
     suspend fun dropStaleSession()
+
+    /**
+     * 启动预热：恢复 Authing SDK 上下文（autoLogin）并在 token 过期时续期。
+     * 由 MainActivity 在 onCreate 里异步调用；失败不主动踢下线，交给 [refreshSessionIfNeeded] 的过期判定。
+     */
+    suspend fun warmUpSession()
 
     /** access token 过期时用 refresh_token 续期；续期失败（refresh_token 也失效）则清空登录态。 */
     suspend fun refreshSessionIfNeeded()
@@ -79,16 +102,34 @@ class DefaultAuthRepository @Inject constructor(
     @param:ApplicationContext private val appContext: Context,
 ) : AuthRepository {
 
-    /** 记录签发当前会话的 App ID（DataStore 读取是挂起的，首帧判断需要同步读）。 */
+    /** 记录签发当前会话的 App ID 与用户快照（SharedPreferences 读取是同步的，首帧判断需要）。 */
     private val sessionMarker =
         appContext.getSharedPreferences(SESSION_PREFS, Context.MODE_PRIVATE)
 
-    override fun observeCurrentUser(): Flow<AuthUser?> = userPreferences.authUserInfo.map { json ->
-        json?.let { runCatching { gson.fromJson(it, AuthUser::class.java) }.getOrNull() }
-    }
+    /** 启动恢复与续期可能被 MainActivity / AuthViewModel 同时触发，串行化避免重复 autoLogin。 */
+    private val sessionMutex = Mutex()
 
-    override fun isLoggedIn(): Boolean =
-        sessionBelongsToCurrentPool() && Authing.getCurrentUser() != null
+    /**
+     * 登录态流：先同步发一次本地快照（重启首帧不闪登录页），随后完全跟随 DataStore。
+     * 注意不要在 DataStore 为空时回落到快照——退出登录清空 DataStore 时，回落会让 UI 卡在旧用户，
+     * 直到进程重启才恢复。
+     */
+    override fun observeCurrentUser(): Flow<AuthUser?> = flow {
+        emit(currentUserSnapshot())
+        emitAll(
+            userPreferences.authUserInfo.map { json ->
+                json?.let { runCatching { gson.fromJson(it, AuthUser::class.java) }.getOrNull() }
+            },
+        )
+    }.distinctUntilChanged()
+
+    override fun isLoggedIn(): Boolean = sessionBelongsToCurrentPool()
+
+    override fun currentUserSnapshot(): AuthUser? {
+        if (!sessionBelongsToCurrentPool()) return null
+        val json = sessionMarker.getString(KEY_USER_JSON, null) ?: return null
+        return runCatching { gson.fromJson(json, AuthUser::class.java) }.getOrNull()
+    }
 
     override suspend fun dropStaleSession() {
         if (sessionBelongsToCurrentPool()) return
@@ -96,7 +137,52 @@ class DefaultAuthRepository @Inject constructor(
         AppLogger.i(TAG, "dropped session of previous authing app")
     }
 
+    /**
+     * 启动预热。SDK 的 currentUser 只有 autoLogin 之后才可用，冷启动时先补齐本地快照，
+     * 再恢复 SDK 上下文，最后按 token 过期情况续期。
+     */
+    override suspend fun warmUpSession() {
+        sessionMutex.withLock {
+            if (!isLoggedIn()) return@withLock
+            migrateLegacyMarkerLocked()
+            restoreSdkSessionLocked()
+            refreshSessionLocked()
+        }
+    }
+
     override suspend fun refreshSessionIfNeeded() {
+        sessionMutex.withLock { refreshSessionLocked() }
+    }
+
+    /** 旧版本会话标记只有 appId：用 DataStore 里的用户信息补齐快照，存量用户不必重新登录。 */
+    private suspend fun migrateLegacyMarkerLocked() {
+        if (!sessionBelongsToCurrentPool()) return
+        if (sessionMarker.contains(KEY_USER_JSON)) return
+        val json = userPreferences.authUserInfo.first() ?: return
+        sessionMarker.edit()
+            .putString(KEY_USER_JSON, json)
+            .putString(KEY_USER_ID, userPreferences.authUserId.first())
+            .apply()
+        AppLogger.i(TAG, "legacy session marker migrated")
+    }
+
+    /** 冷启动恢复 SDK 上下文：本地有会话但 SDK currentUser 为空时 autoLogin 一次。 */
+    private suspend fun restoreSdkSessionLocked() {
+        if (Authing.getCurrentUser() != null) return
+        if (!appContext.isOnline()) return
+        val refreshed = callAuth<UserInfo> { callback -> Authing.autoLogin(callback) }.getOrNull()
+        if (refreshed == null) {
+            // 网络抖动/服务端异常都不能丢掉本地登录态；真正失效交给 token 过期后的 refresh 流程
+            AppLogger.w(TAG, "sdk session restore failed, keep local session")
+            return
+        }
+        persistSession(
+            refreshed.toAuthUser(),
+            refreshed.getAccessToken() ?: userPreferences.authToken.first(),
+        )
+    }
+
+    private suspend fun refreshSessionLocked() {
         if (!isLoggedIn()) return
         val token = userPreferences.authToken.first()
         if (token != null && !isTokenExpired(token)) return
@@ -174,15 +260,22 @@ class DefaultAuthRepository @Inject constructor(
         }
 
     private suspend fun persistSession(user: AuthUser, token: String?) {
+        val userJson = gson.toJson(user)
         userPreferences.setAuthToken(token)
         userPreferences.setAuthUserId(user.id)
-        userPreferences.setAuthUserInfo(gson.toJson(user))
-        sessionMarker.edit().putString(KEY_APP_ID, BuildConfig.AUTHING_APP_ID).apply()
+        userPreferences.setAuthUserInfo(userJson)
+        // 同步镜像一份用户快照：进程被杀后首帧直接读 SharedPreferences，无需等 DataStore / SDK autoLogin
+        sessionMarker.edit()
+            .putString(KEY_APP_ID, BuildConfig.AUTHING_APP_ID)
+            .putString(KEY_USER_ID, user.id)
+            .putString(KEY_USER_JSON, userJson)
+            .apply()
     }
 
     private suspend fun clearSession() {
-        userPreferences.clearAuth()
+        // 先清同步标记，再清 DataStore：任何时刻 isLoggedIn() 都不会短暂看到「已退出但标记还在」
         sessionMarker.edit().clear().apply()
+        userPreferences.clearAuth()
     }
 
     private fun UserInfo.toAuthUser(): AuthUser = AuthUser(
@@ -220,6 +313,8 @@ class DefaultAuthRepository @Inject constructor(
 
         const val SESSION_PREFS = "auth_session"
         const val KEY_APP_ID = "authing_app_id"
+        const val KEY_USER_ID = "authing_user_id"
+        const val KEY_USER_JSON = "authing_user_json"
 
         /** 续期提前量：access token 有效期 2 小时，剩 5 分钟即换新。 */
         const val TOKEN_EXPIRY_SKEW_MS = 5 * 60 * 1000L

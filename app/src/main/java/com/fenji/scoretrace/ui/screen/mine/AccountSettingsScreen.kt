@@ -45,7 +45,10 @@ import com.fenji.scoretrace.R
 import com.fenji.scoretrace.data.model.AuthUser
 import com.fenji.scoretrace.ui.screen.auth.AuthTopBar
 import com.fenji.scoretrace.ui.screen.auth.AuthViewModel
+import com.fenji.scoretrace.ui.theme.CardShape
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import com.fenji.scoretrace.util.AppToast
 
 /**
@@ -74,7 +77,7 @@ fun AccountSettingsScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = Dimens.PageHorizontal),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(modifier = Modifier.height(20.dp))
@@ -94,7 +97,8 @@ fun AccountSettingsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .softCardShadow()
+                        .clip(CardShape)
                         .background(MaterialTheme.colorScheme.surface),
                 ) {
                     InfoRow("手机号", user?.maskedPhone ?: "未绑定")

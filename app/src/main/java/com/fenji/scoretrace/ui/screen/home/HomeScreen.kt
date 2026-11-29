@@ -327,7 +327,7 @@ private fun HomeScreenContent(
                 CountdownCard(
                     countdown = countdown,
                     yearPassedPercent = yearPassedPercent,
-                    modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
+                    modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                 )
 
                 Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
@@ -340,7 +340,7 @@ private fun HomeScreenContent(
                     currentScore = state.latestTotalScore ?: state.targetSchool?.currentScore ?: 0,
                     onClick = onTargetClick,
                     onLongClick = onTargetLongClick,
-                    modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
+                    modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                 )
 
                 Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
@@ -355,7 +355,7 @@ private fun HomeScreenContent(
                     deltaText = delta?.takeIf { it != 0 }?.let { "较上次 ${if (it > 0) "↑" else "↓"}${kotlin.math.abs(it)} 分" },
                     deltaPositive = (delta ?: 0) >= 0,
                     onDetailClick = onDetailClick,
-                    modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
+                    modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                 )
 
                 Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
@@ -365,7 +365,7 @@ private fun HomeScreenContent(
                     title = "今日 AI 重点",
                     content = aiFocus,
                     onRefresh = onRefreshAiFocus,
-                    modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
+                    modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                 )
 
                 Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
@@ -377,7 +377,7 @@ private fun HomeScreenContent(
                     fontSize = 14.sp,
                     lineHeight = 18.sp,
                     color = ScoreTraceColors.TextPrimaryLight,
-                    modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
+                    modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                 )
                 Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))
                 QuickActions(
@@ -395,7 +395,7 @@ private fun HomeScreenContent(
                             onClick = onOpenAiScore,
                         ),
                     ),
-                    modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
+                    modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                 )
 
                 Spacer(modifier = Modifier.height(Dimensions.SpacingSmallMedium))

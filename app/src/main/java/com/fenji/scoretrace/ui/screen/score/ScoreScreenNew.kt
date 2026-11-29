@@ -32,7 +32,7 @@ import com.fenji.scoretrace.ui.component.score.LatestExamCard
 import com.fenji.scoretrace.ui.component.score.ScoreTopBar
 import com.fenji.scoretrace.ui.component.score.ScoreFilterSheet
 import com.fenji.scoretrace.ui.component.score.TotalTrendCard
-import com.fenji.scoretrace.ui.theme.Dimensions
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 
 /**
@@ -100,7 +100,7 @@ fun ScoreScreenNew(
                         classRank = state.classRank,
                         gradeRank = state.gradeRank,
                         totalRate = state.totalRate,
-                        modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
+                        modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                     )
 
                     TotalTrendCard(
@@ -109,7 +109,7 @@ fun ScoreScreenNew(
                         selectedRange = state.trendRange,
                         onRangeChange = viewModel::setTrendRange,
                         title = state.trendTitle,
-                        modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
+                        modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                     )
 
                     AnalysisCard(
@@ -123,7 +123,7 @@ fun ScoreScreenNew(
                         currentTotalScore = state.latestTotalScore,
                         selectedSubject = state.selectedSubject,
                         onSubjectChange = viewModel::setSelectedSubject,
-                        modifier = Modifier.padding(horizontal = Dimensions.SpacingMedium),
+                        modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                     )
 
                     HistorySection(

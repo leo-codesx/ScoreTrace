@@ -17,15 +17,15 @@ object Dimensions {
     val SpacingLarge = 24.dp
     val SpacingXLarge = 32.dp
 
-    // ── 圆角（统一规范：卡片 16 / 胶囊 32 / 按钮 24）
-    val CornerSmall = 12.dp
-    val CornerMedium = 16.dp
-    val CornerCard = 16.dp
+    // ── 圆角（统一规范：卡片 / 输入类容器 / 弹窗 24 / 胶囊 32 / 按钮 24）
+    val CornerSmall = 14.dp
+    val CornerMedium = 24.dp
+    val CornerCard = 24.dp
     val CornerButton = 24.dp
     val CornerPill = 32.dp
-    val CornerLarge = 28.dp
+    val CornerLarge = 24.dp
 
-    // ── 卡片阴影（弥散阴影为主，描边只保留极细一档）
+    // ── 卡片阴影（弥散阴影为主，描边已移除；见 ui/theme/Effects.kt）
     val Hairline = 0.5.dp
     val ElevationCard = 2.dp
     val ElevationFloating = 3.dp

@@ -23,6 +23,7 @@ import com.fenji.scoretrace.ui.component.score.SaveBar
 import com.fenji.scoretrace.ui.component.score.ScoreEntryForm
 import com.fenji.scoretrace.ui.component.score.ScoreInputTopBar
 import com.fenji.scoretrace.ui.component.score.scoreFormHasOverflow
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 import java.util.Date
 
@@ -82,7 +83,7 @@ fun ManualScoreInputScreen(
                     .weight(1f)
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = Dimens.PageHorizontal),
             ) {
                 ScoreEntryForm(
                     examName = examName,

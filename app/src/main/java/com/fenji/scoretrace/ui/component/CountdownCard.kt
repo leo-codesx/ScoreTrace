@@ -1,6 +1,5 @@
 package com.fenji.scoretrace.ui.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +33,7 @@ import com.fenji.scoretrace.ui.screen.home.CountdownUiState
 import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 
 /**
  * 倒计时卡（M3 Surface 卡片）。
@@ -51,11 +51,11 @@ fun CountdownCard(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .softCardShadow(),
         shape = CardShape,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(Dimensions.Hairline, ScoreTraceColors.CardBorderLight.copy(alpha = 0.7f)),
-        shadowElevation = Dimensions.ElevationCard,
     ) {
         Column(modifier = Modifier.padding(Dimensions.SpacingMedium)) {
             CountdownHeader(countdown)

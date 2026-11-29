@@ -7,7 +7,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -54,8 +53,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.R
 import com.fenji.scoretrace.data.player.TrackInfo
+import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 
 /**
  * 首页音乐播放器「迷你条」。
@@ -95,11 +96,10 @@ fun MusicPlayerCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp, max = 72.dp),
-        shape = RoundedCornerShape(16.dp),
+            .heightIn(min = 64.dp, max = 72.dp)
+            .softCardShadow(elevation = 8.dp, shape = CardShape),
+        shape = CardShape,
         color = Color.Transparent,
-        border = BorderStroke(1.dp, ScoreTraceColors.HairlineBorder),
-        shadowElevation = 3.dp,
     ) {
         Row(
             modifier = Modifier

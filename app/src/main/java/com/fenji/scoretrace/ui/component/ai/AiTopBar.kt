@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.R
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.LocalAppDarkTheme
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
@@ -45,7 +46,7 @@ fun AiTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Dimens.PageHorizontal, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AiAvatar()

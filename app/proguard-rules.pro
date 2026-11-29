@@ -10,7 +10,7 @@
 -keep,allowobfuscation,allowshrinking class retrofit2.Response
 
 # 保留 dto 包下的数据模型（Gson 反射依赖字段名）
-# 注意：DeepSeek/GLM 的 DTO 在 data.remote.deepseek.dto / data.remote.glm.dto 下，
+# 注意：通用 AI 的 OpenAI 兼容 DTO 在 data.remote.ai 下（另有 @SerializedName），
 # 因此整体保留 data.remote 及其所有子包的类与字段名。
 -keep class com.fenji.scoretrace.data.remote.** { *; }
 

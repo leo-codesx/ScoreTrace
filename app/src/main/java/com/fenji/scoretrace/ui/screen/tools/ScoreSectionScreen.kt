@@ -46,8 +46,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenji.scoretrace.ui.screen.auth.AuthGradientButton
 import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.ContainerShape
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import com.fenji.scoretrace.util.AppToast
 
 private val Categories = listOf("物理", "历史")
@@ -77,7 +79,7 @@ fun ScoreSectionScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Dimensions.SpacingMedium)
+                    .padding(horizontal = Dimens.PageHorizontal)
                     .padding(bottom = Dimensions.SpacingLarge),
                 verticalArrangement = Arrangement.spacedBy(Dimensions.SpacingMedium),
             ) {
@@ -268,6 +270,7 @@ private fun SectionResultCard(result: SectionQuery) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow()
             .clip(CardShape)
             .background(MaterialTheme.colorScheme.surface)
             .padding(Dimensions.SpacingLarge),

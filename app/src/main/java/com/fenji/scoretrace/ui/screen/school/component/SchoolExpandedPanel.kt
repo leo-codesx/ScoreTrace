@@ -1,6 +1,5 @@
 package com.fenji.scoretrace.ui.screen.school.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -80,9 +79,8 @@ fun SchoolExpandedPanel(
             Spacer(modifier = Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = ScoreTraceColors.BrandPrimary.copy(alpha = 0.06f),
-                    border = BorderStroke(1.dp, ScoreTraceColors.BrandPrimary.copy(alpha = 0.2f)),
                 ) {
                     Text(
                         text = if (targetScore > 0) targetScore.toString() else "暂无数据",

@@ -49,7 +49,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenji.scoretrace.R
 import com.fenji.scoretrace.ui.component.EmptyView
+import com.fenji.scoretrace.ui.theme.CardShape
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -97,7 +100,7 @@ fun AiHistoryScreen(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    contentPadding = PaddingValues(horizontal = Dimens.PageHorizontal, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(conversations, key = { it.id }, contentType = { "conversation" }) { item ->
@@ -206,7 +209,7 @@ private fun ConversationSwipeCard(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(CardShape)
                     .background(ScoreTraceColors.ErrorRed),
                 contentAlignment = Alignment.CenterEnd,
             ) {
@@ -232,7 +235,8 @@ private fun ConversationSwipeCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .softCardShadow(elevation = 6.dp, shape = CardShape)
+                .clip(CardShape)
                 .background(MaterialTheme.colorScheme.surface)
                 .clickable(onClick = onClick)
                 .padding(horizontal = 14.dp, vertical = 14.dp),

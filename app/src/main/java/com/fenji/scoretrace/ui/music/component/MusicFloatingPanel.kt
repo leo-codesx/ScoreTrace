@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -54,6 +53,7 @@ import com.fenji.scoretrace.R
 import com.fenji.scoretrace.data.player.TrackInfo
 import com.fenji.scoretrace.ui.music.RepeatMode
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import com.fenji.scoretrace.util.AppToast
 import kotlin.math.roundToInt
 
@@ -119,11 +119,10 @@ fun MusicFloatingPanel(
                         dragOffsetY = 0f
                     },
                 )
-            },
+            }
+            .softCardShadow(elevation = 24.dp, shape = RoundedCornerShape(24.dp)),
         shape = RoundedCornerShape(24.dp),
         color = Color.Transparent,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 24.dp,
     ) {
         Column(
             modifier = Modifier

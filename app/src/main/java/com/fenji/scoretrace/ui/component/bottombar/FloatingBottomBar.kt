@@ -179,6 +179,8 @@ fun FloatingBottomBar(
     }
 
     val primary = MaterialTheme.colorScheme.primary
+    // 弥散阴影：用主色低透明度做 ambient/spot 光晕，比纯黑投影更轻、更贴合 KernelSU 的「悬浮玻璃」质感
+    val barShadowColor = primary.copy(alpha = if (isDark) 0.45f else 0.28f)
     val indicatorColor = if (enableLiquidGlass) primary.copy(alpha = 0.15f) else primary
     val selectedContentColor = if (enableLiquidGlass) primary else MaterialTheme.colorScheme.onPrimary
     val glassHighlight = Brush.verticalGradient(
@@ -210,7 +212,13 @@ fun FloatingBottomBar(
         Box(
             modifier = Modifier
                 .wrapContentWidth()
-                .shadow(elevation = 12.dp, shape = BarShape, clip = false)
+                .shadow(
+                    elevation = 16.dp,
+                    shape = BarShape,
+                    clip = false,
+                    ambientColor = barShadowColor,
+                    spotColor = barShadowColor,
+                )
                 .clip(BarShape)
                 .then(
                     if (enableBlur) {

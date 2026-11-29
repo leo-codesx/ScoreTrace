@@ -17,26 +17,20 @@ android {
         applicationId = "com.fenji.scoretrace"
         minSdk = 33
         targetSdk = 37
-        versionCode = 7
-        versionName = "1.0.5.2"
+        versionCode = 8
+        versionName = "1.0.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
 
-        // DeepSeek API Key 从 local.properties 读取（该文件已被 .gitignore 忽略，不入库）
+        // 非密钥配置（Authing 应用 ID / 在线音乐地址）从 local.properties 读取（该文件已 gitignore）
         val localProperties = Properties()
         val localPropertiesFile = rootProject.file("local.properties")
         if (localPropertiesFile.exists()) {
             localProperties.load(localPropertiesFile.inputStream())
         }
-        val deepseekApiKey = localProperties.getProperty("deepseek.api.key", "")
-        buildConfigField("String", "DEEPSEEK_API_KEY", "\"$deepseekApiKey\"")
 
-        // 智谱 GLM-4V-Flash API Key（拍照识分用），同样从 local.properties 读取
-        val glmApiKey = localProperties.getProperty("glm.api.key", "")
-        buildConfigField("String", "GLM_API_KEY", "\"$glmApiKey\"")
-
-        // Authing 账号系统：App ID 与域名走 local.properties。
+        // 账号系统：Authing 应用 ID 与域名走 local.properties。
         // CI 没有 local.properties 时由 workflow 用 Secrets 生成；Secrets 缺失会写成空串，
         // 此时必须回退到公开的默认 App ID，否则 SDK 拿到空 appId 会报 "Config not found"。
         val authingAppId = localProperties.getProperty("authing.app.id").orEmpty().trim()
@@ -126,6 +120,9 @@ dependencies {
 
     // DataStore（用户偏好设置）
     implementation(libs.androidx.datastore.preferences)
+
+    // EncryptedSharedPreferences：用户自填的 AI baseUrl / apiKey / model 加密存储
+    implementation(libs.androidx.security.crypto)
 
     // 媒体播放（Media3）
     implementation(libs.media3.exoplayer)

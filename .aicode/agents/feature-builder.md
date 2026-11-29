@@ -24,7 +24,7 @@ inject: [base, skills, memory, projectRules]
 ## 约束
 - 不修改与任务无关的代码。
 - 不引入新依赖库，除非必要并说明理由。
-- API Key 从 `BuildConfig.DEEPSEEK_API_KEY` 读取，不硬编码。
+- 第三方 API Key 一律由用户在本机填写并加密存储（见 `AiConfigStore`），禁止硬编码 / 写进 BuildConfig。
 - 改实体/表结构必须同时升 `ScoreTraceDatabase` 版本号 + 在 `di/DatabaseModule.kt` 写 Migration（SQL 与 KSP 生成的建表语句逐字一致），否则旧库打开抛 `Room cannot verify the data integrity`。
 - 屏幕不加嵌套 Scaffold；标题栏用 `ScreenHeader`（首页是 `HomeTopBar`）。
 

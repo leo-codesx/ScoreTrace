@@ -6,7 +6,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -59,7 +58,10 @@ import com.fenji.scoretrace.data.model.MajorTreeData
 import com.fenji.scoretrace.data.model.SchoolInfo
 import com.fenji.scoretrace.ui.screen.school.component.SchoolExpandedPanel
 import com.fenji.scoretrace.ui.screen.school.component.SchoolRow
+import com.fenji.scoretrace.ui.theme.CardShape
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 
 private data class SchoolGroup(val title: String, val schools: List<SchoolInfo>)
 
@@ -119,7 +121,7 @@ fun TargetSchoolScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = Dimens.PageHorizontal, vertical = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -177,7 +179,7 @@ fun TargetSchoolScreen(
                                 admission = uiState.admissionScore,
                                 onSelect = { viewModel.onSchoolSelect(school) },
                                 onMajorSelect = viewModel::onMajorSelect,
-                                modifier = Modifier.padding(horizontal = 16.dp),
+                                modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                             )
                         }
                     }
@@ -294,7 +296,7 @@ private fun SchoolSearchField(query: String, onQueryChange: (String) -> Unit) {
         },
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Dimens.PageHorizontal),
         singleLine = true,
         shape = RoundedCornerShape(24.dp),
         colors = TextFieldDefaults.colors(
@@ -325,21 +327,15 @@ private fun SchoolItemCard(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .softCardShadow(elevation = 8.dp, shape = CardShape),
+        shape = CardShape,
         color = if (isSelected) {
-            ScoreTraceColors.AccentBlue.copy(alpha = 0.05f)
+            ScoreTraceColors.BrandPrimary.copy(alpha = 0.06f)
         } else {
             MaterialTheme.colorScheme.surface
         },
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isSelected) {
-                ScoreTraceColors.BrandPrimary.copy(alpha = 0.55f)
-            } else {
-                ScoreTraceColors.CardBorderLight
-            },
-        ),
     ) {
         Column {
             Row(modifier = Modifier.height(IntrinsicSize.Min)) {
@@ -390,7 +386,7 @@ private fun SaveTargetBar(enabled: Boolean, onSave: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = Dimens.PageHorizontal, vertical = 12.dp),
         ) {
             val shape = RoundedCornerShape(26.dp)
             Box(

@@ -50,7 +50,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenji.scoretrace.R
 import com.fenji.scoretrace.data.local.entity.NotificationEntity
 import com.fenji.scoretrace.data.repository.NotificationType
+import com.fenji.scoretrace.ui.theme.CardShape
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -124,7 +127,7 @@ fun NotificationScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                    contentPadding = PaddingValues(horizontal = Dimens.PageHorizontal, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(filtered, key = { it.id }, contentType = { "notification" }) { notification ->
@@ -241,7 +244,7 @@ private fun SwipeableNotificationRow(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(CardShape)
                     .background(ScoreTraceColors.ErrorRed)
                     .padding(end = 20.dp),
                 contentAlignment = Alignment.CenterEnd,
@@ -260,8 +263,9 @@ private fun NotificationRow(notification: NotificationEntity, onClick: () -> Uni
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(elevation = 6.dp, shape = CardShape)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
+        shape = CardShape,
         color = MaterialTheme.colorScheme.surface,
     ) {
         Box {

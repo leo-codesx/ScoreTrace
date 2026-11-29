@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 
 /** 成绩详情顶部栏：返回 + 标题。编辑/删除统一放在页面底部的操作区。 */
@@ -35,7 +36,7 @@ fun DetailTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Dimens.PageHorizontal, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CircleIconButton(Icons.AutoMirrored.Filled.ArrowBack, "返回", ScoreTraceColors.TextPrimaryLight, onBack)

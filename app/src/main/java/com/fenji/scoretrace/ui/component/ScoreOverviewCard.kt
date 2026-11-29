@@ -1,6 +1,5 @@
 package com.fenji.scoretrace.ui.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +31,7 @@ import com.fenji.scoretrace.R
 import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import kotlin.math.roundToInt
 
 /** 一科的成绩概览数据 */
@@ -67,11 +67,11 @@ fun ScoreOverviewCard(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .softCardShadow(),
         shape = CardShape,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(Dimensions.Hairline, ScoreTraceColors.CardBorderLight.copy(alpha = 0.7f)),
-        shadowElevation = Dimensions.ElevationCard,
     ) {
         Column(modifier = Modifier.padding(Dimensions.SpacingMedium)) {
             // 标题行

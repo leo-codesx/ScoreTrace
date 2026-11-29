@@ -33,7 +33,9 @@ import com.fenji.scoretrace.ui.component.SubjectScore
 import com.fenji.scoretrace.ui.screen.score.AnalysisTab
 import com.fenji.scoretrace.ui.screen.score.SubjectComparison
 import com.fenji.scoretrace.ui.screen.score.SubjectTrend
+import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 
 /** 各科分析卡：雷达图 / 单科趋势 / 强弱科三个 Tab。 */
 @Composable
@@ -54,7 +56,8 @@ fun AnalysisCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .softCardShadow()
+            .clip(CardShape)
             .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp),
     ) {

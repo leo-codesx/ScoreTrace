@@ -67,6 +67,7 @@ import com.fenji.scoretrace.ui.screen.auth.DataMigrationViewModel
 import com.fenji.scoretrace.ui.screen.home.HomeScreen
 import com.fenji.scoretrace.ui.screen.mine.AboutScreen
 import com.fenji.scoretrace.ui.screen.mine.AccountSettingsScreen
+import com.fenji.scoretrace.ui.screen.mine.AiModelSettingsScreen
 import com.fenji.scoretrace.ui.screen.mine.FeedbackScreen
 import com.fenji.scoretrace.ui.screen.mine.LegalDocumentScreen
 import com.fenji.scoretrace.ui.screen.mine.MineScreen
@@ -137,6 +138,7 @@ fun AppNavHost(
         currentRoute == Screen.ScoreSection.route ||
         currentRoute == Screen.MajorExplorer.route ||
         currentRoute == Screen.ThemeSettings.route ||
+        currentRoute == Screen.AiModelSettings.route ||
         currentRoute == Screen.AiHistory.route ||
         currentRoute == Screen.About.route ||
         currentRoute == Screen.Feedback.route ||
@@ -146,10 +148,10 @@ fun AppNavHost(
         currentRoute == Screen.UserAgreement.route ||
         (currentRoute == Screen.AI.route && imeVisible)
 
-    // 悬浮底栏高度 = 64dp Pill + 16dp 悬浮下边距 + 系统导航栏；Scaffold 底部固定预留 80dp。
-    // 内容区不再让 Scaffold 扣除这段高度，而是自己延伸到 Pill 后方，Haze/液态玻璃才有可采样的背板。
+    // 悬浮底栏高度 = 64dp Pill + 16dp 悬浮下边距 = 80dp，内容再额外留 20dp 呼吸感，
+    // 避免最后一张卡片正好贴在 Pill 上。内容区不扣这段高度，自己延伸到 Pill 后方供 Haze 采样。
     val barBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val bottomContentPadding = if (hideBottomBar) 0.dp else 80.dp + barBottomPadding
+    val bottomContentPadding = if (hideBottomBar) 0.dp else 100.dp + barBottomPadding
 
     LaunchedEffect(hideBottomBar) { onBottomBarVisibleChange(!hideBottomBar) }
 
@@ -272,9 +274,9 @@ fun AppNavHost(
                 .padding(top = innerPadding.calculateTopPadding())
                 .graphicsLayer {
                     val progress = predictiveBackProgress
-                    val scale = 1f - 0.06f * progress
-                    scaleX = scale
-                    scaleY = scale
+                    // 只做位移 + 淡化，不再应用 App 自绘缩放。
+                    // 系统预测性返回本身会叠加一层预览缩放，两者相乘会在 ColorOS 上放大成「页面缩小」，
+                    // 去掉自绘 scale 后返回动画回归纯净的位移与淡化。
                     translationX = -24.dp.toPx() * progress
                     alpha = 1f - 0.25f * progress
                 }
@@ -346,6 +348,7 @@ fun AppNavHost(
                     onOpenAiScore = { pickImage ->
                         navController.navigate(Screen.AiScoreInput.createRoute(pickImage))
                     },
+                    onOpenAiModelSettings = { navController.navigate(Screen.AiModelSettings.route) },
                     loadConversationId = loadConversationId,
                     newChatTick = newChatTick,
                     onCommandConsumed = {
@@ -418,6 +421,7 @@ fun AppNavHost(
                     onOpenFeedback = { navController.navigate(Screen.Feedback.route) },
                     onOpenAccountSettings = { navController.navigate(Screen.AccountSettings.route) },
                     onOpenThemeSettings = { navController.navigate(Screen.ThemeSettings.route) },
+                    onOpenAiModelSettings = { navController.navigate(Screen.AiModelSettings.route) },
                     onNavigateHome = { navController.navigateToTab(Screen.Home.route) },
                 )
             }
@@ -440,6 +444,7 @@ fun AppNavHost(
                     autoPickImage = entry.arguments?.getBoolean(Screen.AiScoreInput.ARG_AUTO_PICK) ?: false,
                     onBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
+                    onOpenAiModelSettings = { navController.navigate(Screen.AiModelSettings.route) },
                 )
             }
             composable(
@@ -483,6 +488,9 @@ fun AppNavHost(
             }
             composable(Screen.ThemeSettings.route) {
                 ThemeSettingsScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Screen.AiModelSettings.route) {
+                AiModelSettingsScreen(onBack = { navController.popBackStack() })
             }
             composable(Screen.AiHistory.route) {
                 AiHistoryScreen(

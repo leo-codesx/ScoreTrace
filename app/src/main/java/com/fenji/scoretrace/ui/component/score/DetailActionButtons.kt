@@ -27,6 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.R
+import com.fenji.scoretrace.ui.theme.Dimens
+import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 
 /** 底部操作区：AI 分析渐变按钮 + 编辑成绩 + 删除记录。 */
@@ -41,13 +43,13 @@ fun DetailActionButtons(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = Dimens.PageHorizontal),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(Dimensions.CornerButton))
                 .background(Brush.horizontalGradient(listOf(ScoreTraceColors.BrandPrimary, Color(0xFF06B6D4))))
                 .clickable(onClick = onAiAnalyze),
             contentAlignment = Alignment.Center,
@@ -76,7 +78,7 @@ fun DetailActionButtons(
                 modifier = Modifier
                     .weight(1f)
                     .height(46.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(Dimensions.CornerButton))
                     .background(Color.White)
                     .clickable(onClick = onEdit),
                 contentAlignment = Alignment.Center,
@@ -92,7 +94,7 @@ fun DetailActionButtons(
                 modifier = Modifier
                     .weight(1f)
                     .height(46.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(Dimensions.CornerButton))
                     .background(ScoreTraceColors.ErrorRed.copy(alpha = 0.08f))
                     .clickable(onClick = onDelete),
                 contentAlignment = Alignment.Center,

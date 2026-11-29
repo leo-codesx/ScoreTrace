@@ -28,6 +28,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.fenji.scoretrace.data.local.UserPreferences
+import com.fenji.scoretrace.data.repository.AuthRepository
 import com.fenji.scoretrace.ui.component.AppToastHost
 import com.fenji.scoretrace.ui.component.ForcedUpdateDialogHost
 import com.fenji.scoretrace.ui.navigation.AppNavHost
@@ -55,6 +56,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var userPreferences: UserPreferences
 
+    @Inject
+    lateinit var authRepository: AuthRepository
+
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
@@ -67,6 +71,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         AppLogger.i("AppStart", "MainActivity onCreate")
+        // 登录态冷启动：Authing.init 已在 Application 完成，但 getCurrentUser() 需要 autoLogin 才恢复。
+        // 首帧的登录判定走本地会话快照（同步），这里在后台补齐 SDK 上下文并续期，失败不打扰用户。
+        lifecycleScope.launch {
+            runCatching { authRepository.warmUpSession() }
+                .onFailure { AppLogger.w("AppStart", "warmUpSession failed: ${it.message}") }
+        }
         // 同步读取一次主题偏好作首帧初值：否则首帧会先按「跟随系统」渲染，拿到持久化值后再切，
         // 在「深色/浅色」与系统不一致时出现一次闪色（旧数据 install -r 时更明显）。
         val initialColorMode = runCatching { runBlocking { userPreferences.colorMode.first() } }

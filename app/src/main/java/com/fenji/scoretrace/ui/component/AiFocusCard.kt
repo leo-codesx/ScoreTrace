@@ -1,6 +1,5 @@
 package com.fenji.scoretrace.ui.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -29,6 +28,7 @@ import com.fenji.scoretrace.R
 import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 
 /**
  * 今日 AI 重点卡：左侧品牌色机器人图标底；右侧标题行（含「换一换」）+ 正文 + 来源说明。
@@ -43,11 +43,11 @@ fun AiFocusCard(
     onRefresh: (() -> Unit)? = null,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .softCardShadow(),
         shape = CardShape,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(Dimensions.Hairline, ScoreTraceColors.CardBorderLight.copy(alpha = 0.7f)),
-        shadowElevation = Dimensions.ElevationCard,
     ) {
         Row(
             modifier = Modifier.padding(Dimensions.SpacingMedium),

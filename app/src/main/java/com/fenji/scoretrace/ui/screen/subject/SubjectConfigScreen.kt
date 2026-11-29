@@ -50,7 +50,10 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fenji.scoretrace.R
+import com.fenji.scoretrace.ui.theme.CardShape
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import com.fenji.scoretrace.util.AppToast
 import com.fenji.scoretrace.util.Constants
 
@@ -80,7 +83,7 @@ fun SubjectConfigScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                    .padding(horizontal = Dimens.PageHorizontal, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 InfoCard()
@@ -197,11 +200,12 @@ private fun RequiredSection() {
 
 @Composable
 private fun RequiredSubjectCard(name: String, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(16.dp)
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .softCardShadow(elevation = 6.dp, shape = shape)
+            .clip(shape)
             .background(ScoreTraceColors.BrandPrimary.copy(alpha = 0.08f))
-            .border(1.5.dp, ScoreTraceColors.BrandPrimary, RoundedCornerShape(14.dp))
             .padding(vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -244,20 +248,17 @@ private fun PrimaryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .softCardShadow(elevation = 6.dp, shape = shape)
+            .clip(shape)
             .background(
                 if (selected) {
                     ScoreTraceColors.BrandPrimary.copy(alpha = 0.08f)
                 } else {
                     MaterialTheme.colorScheme.surface
                 },
-            )
-            .border(
-                width = 1.5.dp,
-                color = if (selected) ScoreTraceColors.BrandPrimary else ScoreTraceColors.CardBorderLight,
-                shape = RoundedCornerShape(14.dp),
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 12.dp),
@@ -351,20 +352,17 @@ private fun SecondaryCard(
     modifier: Modifier = Modifier,
 ) {
     val alpha = if (enabled) 1f else 0.4f
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .softCardShadow(elevation = 6.dp, shape = shape)
+            .clip(shape)
             .background(
                 if (selected) {
                     ScoreTraceColors.BrandPrimary.copy(alpha = 0.08f)
                 } else {
                     MaterialTheme.colorScheme.surface
                 },
-            )
-            .border(
-                width = 1.5.dp,
-                color = if (selected) ScoreTraceColors.BrandPrimary else ScoreTraceColors.CardBorderLight,
-                shape = RoundedCornerShape(14.dp),
             )
             .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 12.dp, vertical = 12.dp),
@@ -429,7 +427,8 @@ private fun PreviewSection(selection: SubjectSelection) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .softCardShadow()
+            .clip(CardShape)
             .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp),
     ) {
@@ -531,7 +530,7 @@ private fun SaveBar(enabled: Boolean, onSave: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = Dimens.PageHorizontal, vertical = 12.dp),
         ) {
             val shape = RoundedCornerShape(26.dp)
             Box(

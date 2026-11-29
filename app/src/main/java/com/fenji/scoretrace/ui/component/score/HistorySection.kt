@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.ui.screen.score.ExamHistoryItem
 import com.fenji.scoretrace.ui.screen.score.HistoryGroup
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 
 /** 历史记录区域：标题行 + 按月分组卡片 + 底部录入引导卡。 */
@@ -36,7 +37,7 @@ fun HistorySection(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = Dimens.PageHorizontal),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -61,7 +62,7 @@ fun HistorySection(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 color = ScoreTraceColors.TextTertiaryLight,
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
             )
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -73,7 +74,7 @@ fun HistorySection(
                             pendingDelete = pendingDeleteName == item.examName,
                             onDeleteRequest = { onDeleteRequest(item) },
                             onClick = { onItemClick(item) },
-                            modifier = Modifier.padding(horizontal = 16.dp),
+                            modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                         )
                     }
                 }
@@ -84,7 +85,7 @@ fun HistorySection(
 
         RecordGuideCard(
             onClick = onGuideClick,
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
         )
 
         Spacer(modifier = Modifier.height(24.dp))

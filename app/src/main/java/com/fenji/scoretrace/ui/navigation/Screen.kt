@@ -49,6 +49,9 @@ sealed class Screen(val route: String) {
     /** 主题设置：从「我的」页主题项进入，全屏页 */
     data object ThemeSettings : Screen("theme_settings")
 
+    /** AI 模型设置：用户自填 OpenAI 兼容接口（baseUrl / apiKey / model / vision） */
+    data object AiModelSettings : Screen("ai_model_settings")
+
     /** AI 历史对话：从 AI 助手页进入，全屏页 */
     data object AiHistory : Screen("ai_history")
 

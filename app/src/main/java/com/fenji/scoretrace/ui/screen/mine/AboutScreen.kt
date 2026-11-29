@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,8 +49,10 @@ import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.BuildConfig
 import com.fenji.scoretrace.R
 import com.fenji.scoretrace.ui.theme.ContainerShape
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 import com.fenji.scoretrace.util.AppUpdateInfo
 
 /** 关于 ScoreTrace：Logo + 版本 + 简介 + 检查更新 / 开源许可 / 隐私政策 / 用户协议。 */
@@ -77,7 +78,7 @@ fun AboutScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Dimensions.SpacingMedium),
+                    .padding(horizontal = Dimens.PageHorizontal),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(modifier = Modifier.height(Dimensions.SpacingMedium))
@@ -85,9 +86,9 @@ fun AboutScreen(
                 Box(
                     modifier = Modifier
                         .size(88.dp)
+                        .softCardShadow(elevation = 8.dp, shape = RoundedCornerShape(24.dp))
                         .clip(RoundedCornerShape(24.dp))
-                        .background(scheme.surface)
-                        .border(1.dp, scheme.outlineVariant, RoundedCornerShape(24.dp)),
+                        .background(scheme.surface),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
@@ -187,9 +188,9 @@ private fun AboutGroup(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .softCardShadow(shape = ContainerShape)
             .clip(ContainerShape)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ContainerShape),
+            .background(MaterialTheme.colorScheme.surface),
     ) {
         content()
     }

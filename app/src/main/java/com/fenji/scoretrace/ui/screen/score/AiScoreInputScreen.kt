@@ -18,6 +18,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AlertDialog
@@ -67,7 +69,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.fenji.scoretrace.R
-import com.fenji.scoretrace.data.remote.glm.dto.ScoreSheetType
+import com.fenji.scoretrace.data.model.AiModelConfig
+import com.fenji.scoretrace.data.model.ScoreSheetType
 import com.fenji.scoretrace.ui.component.score.SaveBar
 import com.fenji.scoretrace.ui.component.score.ScoreEntryForm
 import com.fenji.scoretrace.ui.component.score.ScoreInputTopBar
@@ -91,6 +94,7 @@ fun AiScoreInputScreen(
     onBack: () -> Unit,
     onSaved: () -> Unit,
     autoPickImage: Boolean = false,
+    onOpenAiModelSettings: () -> Unit = {},
     viewModel: AiScoreInputViewModel = hiltViewModel(),
 ) {
     val formSubjects by viewModel.formSubjects.collectAsStateWithLifecycle()
@@ -101,6 +105,8 @@ fun AiScoreInputScreen(
     val subjectMismatch by viewModel.subjectMismatch.collectAsStateWithLifecycle()
     val reopenTypeSelector by viewModel.reopenTypeSelector.collectAsStateWithLifecycle()
     val parseHint by viewModel.parseHint.collectAsStateWithLifecycle()
+    val aiConfigured by viewModel.aiConfigured.collectAsStateWithLifecycle()
+    val visionSupported by viewModel.visionSupported.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     var pickedImageUri by remember { mutableStateOf<Uri?>(null) }
@@ -126,6 +132,10 @@ fun AiScoreInputScreen(
         }
     }
 
+    // 进入页面检查一次：未配置 / 不支持视觉时给出提示（LaunchedEffect(Unit) 保证不会每次重组都弹）
+    LaunchedEffect(Unit) {
+        viewModel.checkVisionAvailabilityOnEnter()
+    }
     // 内容审核 / 自动判断失败 → 重新弹出类型选择（降级）
     LaunchedEffect(reopenTypeSelector) {
         if (reopenTypeSelector) {
@@ -133,9 +143,9 @@ fun AiScoreInputScreen(
             viewModel.consumeReopenTypeSelector()
         }
     }
-    // 从 AI 助手「从相册选图」进入时，直接拉起相册
+    // 从 AI 助手「从相册选图」进入时，直接拉起相册；模型不支持视觉时不弹相册，仅保留页面提示
     LaunchedEffect(autoPickImage) {
-        if (autoPickImage) {
+        if (autoPickImage && visionSupported) {
             galleryPicker.launch(
                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
             )
@@ -198,10 +208,25 @@ fun AiScoreInputScreen(
                     .weight(1f)
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                UploadScoreCard(onClick = { showSourceSheet = true })
+                UploadScoreCard(
+                    onClick = {
+                        when {
+                            !aiConfigured -> AppToast.warning(AiModelConfig.NOT_CONFIGURED_TIP)
+                            !visionSupported -> AppToast.warning(AiModelConfig.VISION_UNSUPPORTED_TIP)
+                            else -> showSourceSheet = true
+                        }
+                    },
+                )
+
+                if (!visionSupported) {
+                    AiVisionUnavailableBanner(
+                        configured = aiConfigured,
+                        onOpenSettings = onOpenAiModelSettings,
+                    )
+                }
 
                 if (pickedImageUri != null) {
                     RecognizePreviewCard(
@@ -305,13 +330,58 @@ fun AiScoreInputScreen(
     }
 }
 
+/**
+ * 视觉不可用提示条：模型未配置 / 不支持图片识别时显示在上传卡下方，提供「去设置」入口。
+ * 轻量展示，不打断页面内其它手动录分操作。
+ */
+@Composable
+private fun AiVisionUnavailableBanner(
+    configured: Boolean,
+    onOpenSettings: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(ScoreTraceColors.WarningOrange.copy(alpha = 0.10f))
+            .padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Info,
+            contentDescription = null,
+            tint = ScoreTraceColors.WarningOrange,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = if (configured) "当前 AI 模型不支持图片识别" else "尚未配置 AI 模型，无法进行图片识别",
+            modifier = Modifier.weight(1f),
+            fontSize = 12.sp,
+            lineHeight = 17.sp,
+            color = ScoreTraceColors.TextSecondaryLight,
+        )
+        TextButton(
+            onClick = onOpenSettings,
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+        ) {
+            Text(
+                text = "去设置",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = ScoreTraceColors.BrandPrimary,
+            )
+        }
+    }
+}
+
 /** 顶部「上传成绩单」渐变大按钮。 */
 @Composable
 private fun UploadScoreCard(onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(24.dp))
             .background(
                 Brush.horizontalGradient(
                     listOf(ScoreTraceColors.BrandPrimary, ScoreTraceColors.AccentCyan),

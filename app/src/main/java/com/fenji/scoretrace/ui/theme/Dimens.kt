@@ -23,14 +23,14 @@ object Dimens {
     val ContentBottom = 24.dp
 
     // ── 圆角
-    /** 主卡片圆角 */
-    val CardCorner = 28.dp
-    /** 次级元素圆角（数字块、封面、图标底） */
-    val SubCorner = 16.dp
+    /** 主卡片圆角（与 Dimensions.CornerCard 保持一致） */
+    val CardCorner = 24.dp
+    /** 次级小元素圆角（数字块、封面、图标底，与 Dimensions.CornerSmall 对齐） */
+    val SubCorner = 14.dp
     /** 列表卡圆角（略小于主卡片，避免密集列表过于「药丸化」） */
     val ListCorner = 24.dp
-    /** 小元素圆角（小图标底） */
-    val SmallCorner = 12.dp
+    /** 小元素圆角（小图标底，与 Dimensions.CornerSmall 对齐） */
+    val SmallCorner = 14.dp
 
     // ── 内边距
     /** 卡片内边距 */

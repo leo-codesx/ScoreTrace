@@ -1,6 +1,5 @@
 package com.fenji.scoretrace.ui.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.fenji.scoretrace.ui.theme.CardShape
 import com.fenji.scoretrace.ui.theme.Dimensions
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
+import com.fenji.scoretrace.ui.theme.softCardShadow
 
 /** 快捷功能项 */
 data class QuickAction(
@@ -63,11 +63,9 @@ private fun QuickActionItem(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier,
+        modifier = modifier.softCardShadow(),
         shape = CardShape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(Dimensions.Hairline, ScoreTraceColors.CardBorderLight.copy(alpha = 0.7f)),
-        shadowElevation = Dimensions.ElevationCard,
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

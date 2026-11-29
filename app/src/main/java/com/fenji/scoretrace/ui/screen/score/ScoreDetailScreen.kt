@@ -31,6 +31,7 @@ import com.fenji.scoretrace.ui.component.score.DetailTopBar
 import com.fenji.scoretrace.ui.component.score.ExamOverviewCard
 import com.fenji.scoretrace.ui.component.score.ScoreDistributionCard
 import com.fenji.scoretrace.ui.component.score.SubjectDetailList
+import com.fenji.scoretrace.ui.theme.Dimens
 import com.fenji.scoretrace.ui.theme.ScoreTraceColors
 import com.fenji.scoretrace.util.AppToast
 
@@ -91,20 +92,20 @@ fun ScoreDetailScreen(
                         classRank = state.classRank,
                         gradeRank = state.gradeRank,
                         deltaFromLast = state.deltaFromLast,
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                        modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                     )
 
                     SubjectDetailList(
                         subjects = state.subjects,
                         onWrongQuestionsClick = { AppToast.info("错题本功能开发中") },
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                        modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                     )
 
                     ScoreDistributionCard(
                         segments = state.segments,
                         myScore = state.totalScore,
                         totalClassStudents = state.classStudentCount,
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                        modifier = Modifier.padding(horizontal = Dimens.PageHorizontal),
                     )
 
                     DetailActionButtons(

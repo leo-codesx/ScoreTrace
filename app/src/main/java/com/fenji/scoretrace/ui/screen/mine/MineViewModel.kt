@@ -4,7 +4,9 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fenji.scoretrace.data.local.AiConfigStore
 import com.fenji.scoretrace.data.local.UserPreferences
+import com.fenji.scoretrace.data.model.AiModelConfig
 import com.fenji.scoretrace.data.model.AuthUser
 import com.fenji.scoretrace.data.repository.AuthRepository
 import com.fenji.scoretrace.data.repository.ConversationRepository
@@ -70,6 +72,8 @@ data class MineUiState(
     val nickname: String = "备考人",
     /** 本地头像文件路径；为 null 时使用默认头像 */
     val avatarPath: String? = null,
+    /** 「AI 模型设置」项的当前模型摘要（如「deepseek-chat」/「未配置」） */
+    val aiModelLabel: String = AiModelConfig.NOT_CONFIGURED_LABEL,
 )
 
 @HiltViewModel
@@ -84,6 +88,7 @@ class MineViewModel @Inject constructor(
     private val examRecordRepository: ExamRecordRepository,
     private val notificationRepository: NotificationRepository,
     private val conversationRepository: ConversationRepository,
+    private val aiConfigStore: AiConfigStore,
 ) : ViewModel() {
 
     private val _provinceStatus = MutableStateFlow(ProvinceStatus.Success)
@@ -118,7 +123,9 @@ class MineViewModel @Inject constructor(
 
     val uiState: StateFlow<MineUiState> = combine(
         combine(userPreferences.themeStyle, userPreferences.colorMode) { style, mode -> style to mode },
-        userPreferences.autoPlayMusic,
+        combine(userPreferences.autoPlayMusic, aiConfigStore.config) { autoPlay, aiConfig ->
+            autoPlay to aiModelLabelOf(aiConfig)
+        },
         userPreferences.gaokaoTimestamp,
         targetSchoolRepository.observeLatest(),
         combine(
@@ -137,7 +144,7 @@ class MineViewModel @Inject constructor(
                 avatarPath = profile.second,
             )
         },
-    ) { appearance, autoPlayMusic, gaokaoTimestamp, targetSchool, stats ->
+    ) { appearance, autoPlayAndModel, gaokaoTimestamp, targetSchool, stats ->
         MineUiState(
             isLoading = false,
             examYear = examYearOf(gaokaoTimestamp),
@@ -151,7 +158,8 @@ class MineViewModel @Inject constructor(
             avatarPath = stats.avatarPath,
             themeStyle = appearance.first,
             colorMode = appearance.second,
-            autoPlayMusic = autoPlayMusic,
+            autoPlayMusic = autoPlayAndModel.first,
+            aiModelLabel = autoPlayAndModel.second,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -242,10 +250,14 @@ class MineViewModel @Inject constructor(
             targetSchoolRepository.clearAll()
             notificationRepository.clearAll()
             conversationRepository.clearAll()
+            aiConfigStore.clear()
             userPreferences.clearAllKeepLocation()
             _toast.emit(ToastMessage("已清除全部数据", AppToastType.Success))
         }
     }
+
+    /** 「我的」页 AI 模型摘要：已配置显示模型名，否则显示「未配置」。 */
+    private fun aiModelLabelOf(config: AiModelConfig): String = config.summaryLabel
 
     private fun examYearOf(gaokaoTimestamp: Long): String =
         Calendar.getInstance().apply { timeInMillis = gaokaoTimestamp }
